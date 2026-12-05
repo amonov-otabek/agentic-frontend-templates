@@ -38,6 +38,7 @@ Package manager: **pnpm** (single `pnpm-lock.yaml`; CI uses pnpm; do not introdu
 | Format check | `pnpm format:check` |
 | Build (native gate) | `pnpm build` (`next build`) |
 | Start (prod) | `pnpm start` (`next start`) |
+| Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 Build, `/review`, `/solve` and QA run exactly these — keep them accurate. There is no separate
 typecheck/test script wired yet; `next build` is the compile gate.

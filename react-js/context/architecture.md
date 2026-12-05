@@ -39,6 +39,7 @@ Do not introduce a second lockfile.
 | Format | `pnpm format` / check: `pnpm format:check` |
 | Typecheck + Build (native gate) | `pnpm build` (`tsc -b` project refs, then `vite build` → static `dist/`) |
 | Preview prod build | `pnpm preview` |
+| Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 The **build is the typecheck gate**: `tsc -b` runs across `tsconfig.app.json` /
 `tsconfig.node.json` before Vite emits. The static `dist/` is what nginx serves in
