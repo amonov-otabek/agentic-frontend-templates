@@ -110,7 +110,7 @@ card padding `p-6` (24px), section gaps `gap-8`/`space-y-8` (32px), form field g
 ## Component registry (living document)
 
 Updated by the build after every new component; checked by the build before every new
-component; audited by QA and `/review`. One entry per component:
+component; audited by the build and `/review`. One entry per component:
 
 ```markdown
 ### ComponentName
@@ -145,5 +145,5 @@ _(Feature components — e.g. `identity/components/sign-in-form`, `message/compo
    inline-then-backfill.
 3. Reuse a `shared/components/ui` primitive before building a new component; do not add a
    second component or icon library.
-4. The registry never goes stale: building a feature component and not registering it is
-   a QA rejection.
+4. The registry never goes stale: building a feature component and not registering it fails
+   the gates .

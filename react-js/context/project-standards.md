@@ -5,8 +5,8 @@ Implementation rules for all code. This is the **Vite + React SPA** client for
 
 ## Engineering mindset
 
-1. **Think first** — read the task block and relevant context before writing code.
-2. **Scope is sacred** — build what the task says; nothing more, nothing less.
+1. **Think first** — read the feature file and relevant context before writing code.
+2. **Scope is sacred** — build what the capability says; nothing more, nothing less.
 3. **Every change is verifiable** — if it can't be typechecked, built, or seen in the
    UI, it isn't done.
 4. **Clean over clever** — boring, readable components win.
@@ -103,13 +103,13 @@ Implementation rules for all code. This is the **Vite + React SPA** client for
 - New behavior ships with a happy-path test plus at least one edge/error case
   (component/hook tests; Playwright for critical e2e flows).
 - Assert on `error.code`, not localized message text.
-- Pre-existing tests stay green; a task that breaks them is not done.
+- Pre-existing tests stay green; a change that breaks them is not done.
 
 ## Comments, TODOs, dependencies
 
 - Comments explain *why*, where the code can't. No TODO/FIXME/HACK without a linked
-  task. Preserve `eslint-disable` / `@ts-*` only where load-bearing.
-- Prefer existing dependencies; a new one requires developer approval (note it in QA
-  notes). Before using any library, verify against the installed version's docs.
+  bug or feature. Preserve `eslint-disable` / `@ts-*` only where load-bearing.
+- Prefer existing dependencies; a new one requires developer approval (note it in the
+  build report). Before using any library, verify against the installed version's docs.
 - pnpm is the package manager (see `context/architecture.md`); do not add a second
   lockfile.

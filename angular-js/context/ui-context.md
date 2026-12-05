@@ -2,7 +2,7 @@
 
 Machine-readable design system: tokens, theme, and the living component registry.
 `context/ui-rules.md` says how to use these values; this file IS the values. This is
-the planned foundation for the Angular SPA — it is locked before the first UI task is
+the planned foundation for the Angular SPA — it is locked before the first UI build is
 built, because retrofitting a design system is how features get rebuilt.
 
 ## Theme
@@ -131,7 +131,7 @@ Max content width 1280px, centered, horizontal padding `--space-6`.
 ## Component registry (living document)
 
 Updated by the build after every new component; checked by the build before every new
-component; audited by QA and /review. One entry per component:
+component; audited by the build and /review. One entry per component:
 
 ```markdown
 ### ComponentName
@@ -142,13 +142,13 @@ component; audited by QA and /review. One entry per component:
 - Used by: pages/features using it
 ```
 
-_(empty — first entry added by the first UI task)_
+_(empty — first entry added by the first UI build)_
 
 ## Invariants
 
 1. No visual value outside this file — every color, size, radius, and spacing is a token.
 2. New tokens are added here first, then used — never inline-then-backfill.
-3. The registry never goes stale: building a component and not registering it is a QA
-   rejection.
+3. The registry never goes stale: building a component and not registering it fails the gates
+   .
 4. Every interactive component implements default / hover / focus-visible / disabled /
    loading; every async surface implements loading / empty / error / success.

@@ -1,7 +1,7 @@
 # Architecture Context
 
 HARD CONTRACT: file placement, stack choices, and boundary rules here are
-non-negotiable for agents — QA rejects violations. Derived from the `vue-js`
+non-negotiable for agents — the gates reject violations. Derived from the `vue-js`
 reference template; keep it locked.
 
 ## Stack
@@ -41,7 +41,7 @@ Package manager: **pnpm** (`pnpm-lock.yaml`; Dockerfile uses `corepack` + `pnpm 
 | Full stack (compose) | `docker compose -f docker/compose/docker-compose.dev.yml up` |
 | Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
-Build, `/review`, `/solve` and QA run exactly these — keep them accurate. `pnpm build` is the typecheck
+Build, `/review` and `/solve` run exactly these — keep them accurate. `pnpm build` is the typecheck
 gate (`vue-tsc`); there is no separate typecheck script.
 
 ## Folder structure
@@ -89,7 +89,7 @@ developer approval first.
 
 ## Test structure (HARD)
 
-Every project built from this template uses this exact test layout. QA rejects a task whose test files break any rule below.
+Every project built from this template uses this exact test layout. Gate 4 fails any change whose test files break any rule below.
 
 ```
 test/
@@ -114,13 +114,13 @@ src/shared/hooks/use-pagination.ts                → test/shared/hooks/use-pagi
 1. **One location only.** Every test file lives under `test/` at the project root — never next to a source file, never inside a module/feature folder, never in a second test folder.
 2. **Fixed root files — nothing else at the root.** `main.spec.ts` covers bootstrap only: `createApp` with every plugin installs and mounts. `app.spec.ts` covers the app shell only: `App.vue`, `router.ts` layouts, guards, not-found. `setup.ts` makes the suite self-contained: DOM matchers, global mocks (fetch/API client, storage, `matchMedia`, i18n), test env values — loaded by the runner as its setup file; no developer `.env` is required. `helpers.ts` holds mount-with-plugins (pinia, router, i18n, query client), fixtures and mocks — no assertions. Besides these four, the root holds only mirrored folders and `e2e/`.
 3. **Mirror the source tree.** Every other spec sits at the path of the file it tests: same folder names, same file name, plus the `.spec.ts` suffix (`*.test.ts` is not used). (`sign-in-form.vue` → `sign-in-form.spec.ts`)
-4. **One spec per source file.** Moving or renaming a source file moves or renames its spec in the same task.
+4. **One spec per source file.** Moving or renaming a source file moves or renames its spec in the same change.
 5. **No catch-all spec.** Logic shared across the app is tested at the mirrored path of the file that owns it — never in a "global" / "misc" / "utils" spec.
 6. **Specs import only source code and the helpers file** — never another spec, never a fixture defined inside another spec.
 7. **End-to-end tests** live only in `test/e2e/` (Playwright), named `<flow>.e2e-spec.ts`. Unit/integration specs never go there; the e2e folder may hold one `helpers` file of its own (route/bridge mocks, launch fixtures).
-8. **Runner config follows the folder.** No test runner is wired yet. When one is added (Vitest + Vue Test Utils, Playwright): include `test/**/*.spec.ts`, exclude `test/e2e/**`, `setupFiles: ['test/setup.ts']`, Playwright `testDir: ./test/e2e`, coverage measures `src/`; then add the commands to the table above. If the config disagrees with this section, fix the config in the same task.
+8. **Runner config follows the folder.** No test runner is wired yet. When one is added (Vitest + Vue Test Utils, Playwright): include `test/**/*.spec.ts`, exclude `test/e2e/**`, `setupFiles: ['test/setup.ts']`, Playwright `testDir: ./test/e2e`, coverage measures `src/`; then add the commands to the table above. If the config disagrees with this section, fix the config in the same change.
 9. **Same tree in every template.** The root file names (`main`, `app`, `setup`, `helpers`, `e2e/`) are identical across all stacks, so a developer moving between a TS and a Python API finds the same layout. A change to this rule is applied to every template at once.
-10. **Legacy layout is drift, not precedent.** If existing code or a feature spec places tests elsewhere (e.g. a module's own `tests/` folder or `*.test.ts` files), new and modified tests still follow this section; moving the old ones is its own task — surface the drift to the developer, never silently mass-move files.
+10. **Legacy layout is drift, not precedent.** If existing code or a feature spec places tests elsewhere (e.g. a module's own `tests/` folder or `*.test.ts` files), new and modified tests still follow this section; moving the old ones is its own change — surface the drift to the developer, never silently mass-move files.
 
 ## Boundary rules (HARD)
 
@@ -131,7 +131,7 @@ src/shared/hooks/use-pagination.ts                → test/shared/hooks/use-pagi
 3. **Server state via TanStack Query only** (`queries/*.queries.ts`). No manual cache,
    no `fetch` in components. Client state via Pinia setup stores.
 4. **Tokens only** — every color/spacing/radius/font value comes from a token in
-   `src/styles/globals.css`. Zero hardcoded hex/px (QA rejection).
+   `src/styles/globals.css`. Zero hardcoded hex/px (gate failure).
 5. **Typed end-to-end** — DTOs and view models in `features/<name>/types`; the api
    client returns typed data and throws `ApiError`. No `any`.
 6. Features do not import each other's stores/services directly — share via

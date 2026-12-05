@@ -102,7 +102,7 @@ text scale; weights via `font-medium` / `font-semibold` / `font-bold`.
 ## Component registry (living document)
 
 Updated by the build after every new component; checked by the build before every new
-component; audited by QA and `/review`. One entry per component.
+component; audited by the build and `/review`. One entry per component.
 
 shadcn primitives already live under `src/shared/components/ui/*` (button, card, table,
 dialog, input, badge, tabs, sidebar, sonner, …) — reuse them; do not re-create. Register
@@ -117,7 +117,7 @@ dialog, input, badge, tabs, sidebar, sonner, …) — reuse them; do not re-crea
 - Used by: pages/features using it
 ```
 
-_(empty — first entry added by the first UI task; the shadcn `ui/*` primitives and the
+_(empty — first entry added by the first UI build; the shadcn `ui/*` primitives and the
 existing widgets are the reusable baseline.)_
 
 ## Invariants
@@ -125,7 +125,7 @@ existing widgets are the reusable baseline.)_
 1. No visual value outside this file / `globals.css`.
 2. New tokens are added here (and in `globals.css`) first, then used — never
    inline-then-backfill.
-3. The registry never goes stale: building a component and not registering it is a QA
-   rejection.
+3. The registry never goes stale: building a component and not registering it fails the gates
+   .
 4. Reuse `shared/components/ui` primitives before authoring a new component; compose with
    `cn()` (`shared/libs/utils`).

@@ -5,8 +5,8 @@ Treat as locked once the first feature is built.
 
 ## Engineering mindset
 
-1. **Think first** — read the task block and relevant context before writing code.
-2. **Scope is sacred** — build what the task says; nothing more, nothing less.
+1. **Think first** — read the feature file and relevant context before writing code.
+2. **Scope is sacred** — build what the capability says; nothing more, nothing less.
 3. **Every change is verifiable** — if it can't be tested or observed, it isn't done.
 4. **Clean over clever** — boring, readable code wins.
 5. **One thing at a time** — never mix refactoring with feature work.
@@ -65,7 +65,7 @@ Treat as locked once the first feature is built.
 ## Styling & accessibility
 
 - **Tokens only** — zero hardcoded hex, px font sizes, or magic spacing. Every visual
-  value is a token from `context/ui-context.md`. This is a QA rejection, not a nit.
+  value is a token from `context/ui-context.md`. This fails the gates — not a nit.
 - Semantic HTML first; labels on inputs; `alt` on images; ARIA only where semantics
   can't express it. Visible focus, keyboard reachability, contrast ≥ 4.5:1.
 - Respect `prefers-reduced-motion`; touch targets ≥ 44×44px; disable controls while
@@ -85,13 +85,13 @@ Treat as locked once the first feature is built.
 - Jest (or Karma/Jasmine) for unit/component specs; new behavior ships with a
   happy-path test plus at least one edge/error case. Playwright for e2e on critical
   flows (auth, primary user journeys).
-- Pre-existing tests stay green; a task that breaks them is not done. Aim for the
+- Pre-existing tests stay green; a change that breaks them is not done. Aim for the
   project's coverage bar on new code.
 
 ## Comments, TODOs, dependencies
 
-- Comments explain *why*, where the code can't. No TODO/FIXME/HACK without a linked task.
-- Prefer existing dependencies; a new one requires developer approval (note it in QA notes).
+- Comments explain *why*, where the code can't. No TODO/FIXME/HACK without a linked bug or feature.
+- Prefer existing dependencies; a new one requires developer approval (note it in the build report).
 - Before using any third-party library, verify against the installed version's docs —
   APIs drift, training data goes stale.
 - npm is the package manager (see `context/architecture.md`); do not introduce a

@@ -2,7 +2,7 @@
 
 Machine-readable design system: tokens, theme, and the living component registry.
 `context/ui-rules.md` says how to use these values; this file IS the values. Lock this
-before the first UI task is built — retrofitting a design system is how features get
+before the first UI build is built — retrofitting a design system is how features get
 rebuilt (lesson learned from previous projects).
 
 ## Theme
@@ -101,7 +101,7 @@ and feature components** built on top of those primitives. App widgets already p
 `shared/components/widgets/{icons, locale-switch, pager, sticky-header, theme-toggle}`.
 
 Updated by the build after every new component; checked before every new component;
-audited by QA and `/review`. One entry per component:
+audited by the build and `/review`. One entry per component:
 
 ```markdown
 ### ComponentName
@@ -111,7 +111,7 @@ audited by QA and `/review`. One entry per component:
 - Used by: pages/features using it
 ```
 
-_(empty — first entry added by the first UI task)_
+_(empty — first entry added by the first UI build)_
 
 ## Invariants
 
@@ -119,4 +119,4 @@ _(empty — first entry added by the first UI task)_
 2. New tokens are added here (and in `globals.css`) first, then used — never
    inline-then-backfill.
 3. Reuse the shadcn-vue primitive before building a new one; the registry never goes
-   stale — building a component and not registering it is a QA rejection.
+   stale — building a component and not registering it fails the gates .

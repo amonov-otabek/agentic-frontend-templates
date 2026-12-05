@@ -5,8 +5,8 @@ project — read alongside `context/ui-rules.md` for visual rules. Treat as lock
 
 ## Engineering mindset
 
-1. **Think first** — read the task block and relevant context before writing code.
-2. **Scope is sacred** — build what the task says; nothing more, nothing less.
+1. **Think first** — read the feature file and relevant context before writing code.
+2. **Scope is sacred** — build what the capability says; nothing more, nothing less.
 3. **Every change is verifiable** — if it can't be tested or observed, it isn't done.
 4. **Clean over clever** — boring, readable code wins.
 5. **One thing at a time** — never mix refactoring with feature work.
@@ -82,13 +82,13 @@ project — read alongside `context/ui-rules.md` for visual rules. Treat as lock
   self-contained: tests run on a clean checkout with no developer `.env`.
 - New behavior ships with at least a happy-path check plus one edge/error case
   (component or composable level). Pre-existing checks stay green; the `pnpm build`
-  (`vue-tsc`) gate must pass — a task that breaks it is not done.
+  (`vue-tsc`) gate must pass — a change that breaks it is not done.
 
 ## Comments, TODOs, dependencies
 
 - Single-line comments only; explain *why*, not *what*. No TODO/FIXME/HACK without a
-  linked task.
-- Prefer existing dependencies; a new one requires developer approval (note it in QA
-  notes). Before using a library, verify against its installed version's docs.
+  linked bug or feature.
+- Prefer existing dependencies; a new one requires developer approval (note it in the
+  build report). Before using a library, verify against its installed version's docs.
 - pnpm is the package manager (see `context/architecture.md`); do not introduce a
   second lockfile.

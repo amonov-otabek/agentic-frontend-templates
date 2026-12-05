@@ -1,7 +1,7 @@
 # Architecture Context
 
 HARD CONTRACT: file placement, stack choices, and boundary rules here are
-non-negotiable for agents — QA rejects violations. This is the **Vite + React SPA**
+non-negotiable for agents — the gates reject violations. This is the **Vite + React SPA**
 client for `express-monolith-api`; keep it locked.
 
 ## Stack
@@ -43,7 +43,7 @@ Do not introduce a second lockfile.
 
 The **build is the typecheck gate**: `tsc -b` runs across `tsconfig.app.json` /
 `tsconfig.node.json` before Vite emits. The static `dist/` is what nginx serves in
-production (Dockerfile builds it, then copies into `nginx:alpine`). Build, `/review`, `/solve` and QA run
+production (Dockerfile builds it, then copies into `nginx:alpine`). Build, `/review` and `/solve` run
 exactly these — keep them accurate.
 
 ## Folder structure
@@ -98,7 +98,7 @@ developer approval first.
 
 ## Test structure (HARD)
 
-Every project built from this template uses this exact test layout. QA rejects a task whose test files break any rule below.
+Every project built from this template uses this exact test layout. Gate 4 fails any change whose test files break any rule below.
 
 ```
 test/
@@ -123,13 +123,13 @@ src/shared/libs/api.ts                            → test/shared/libs/api.spec.
 1. **One location only.** Every test file lives under `test/` at the project root — never next to a source file, never inside a module/feature folder, never in a second test folder.
 2. **Fixed root files — nothing else at the root.** `main.spec.tsx` covers bootstrap only: the root mounts with the full provider stack. `app.spec.tsx` covers the app shell only: `app/router.tsx` layouts, guards, not-found. `setup.ts` makes the suite self-contained: DOM matchers, global mocks (fetch/API client, storage, `matchMedia`, i18n), test env values — loaded by the runner as its setup file; no developer `.env` is required. `helpers.tsx` holds render-with-providers (router, query client, i18n, theme), fixtures and mocks — no assertions. Besides these four, the root holds only mirrored folders and `e2e/`.
 3. **Mirror the source tree.** Every other spec sits at the path of the file it tests: same folder names, same file name, plus the `.spec.ts` / `.spec.tsx` suffix (`*.test.*` is not used).
-4. **One spec per source file.** Moving or renaming a source file moves or renames its spec in the same task.
+4. **One spec per source file.** Moving or renaming a source file moves or renames its spec in the same change.
 5. **No catch-all spec.** Logic shared across the app is tested at the mirrored path of the file that owns it — never in a "global" / "misc" / "utils" spec.
 6. **Specs import only source code and the helpers file** — never another spec, never a fixture defined inside another spec.
 7. **End-to-end tests** live only in `test/e2e/` (Playwright), named `<flow>.e2e-spec.ts`. Unit/integration specs never go there; the e2e folder may hold one `helpers` file of its own (route/bridge mocks, launch fixtures).
-8. **Runner config follows the folder.** No test runner is wired yet. When one is added (Vitest + Testing Library, Playwright): include `test/**/*.spec.{ts,tsx}`, exclude `test/e2e/**`, `setupFiles: ['test/setup.ts']`, Playwright `testDir: ./test/e2e`, coverage measures `src/`; then add the commands to the table above. If the config disagrees with this section, fix the config in the same task.
+8. **Runner config follows the folder.** No test runner is wired yet. When one is added (Vitest + Testing Library, Playwright): include `test/**/*.spec.{ts,tsx}`, exclude `test/e2e/**`, `setupFiles: ['test/setup.ts']`, Playwright `testDir: ./test/e2e`, coverage measures `src/`; then add the commands to the table above. If the config disagrees with this section, fix the config in the same change.
 9. **Same tree in every template.** The root file names (`main`, `app`, `setup`, `helpers`, `e2e/`) are identical across all stacks, so a developer moving between a TS and a Python API finds the same layout. A change to this rule is applied to every template at once.
-10. **Legacy layout is drift, not precedent.** If existing code or a feature spec places tests elsewhere (e.g. a module's own `tests/` folder or `*.test.ts` files), new and modified tests still follow this section; moving the old ones is its own task — surface the drift to the developer, never silently mass-move files.
+10. **Legacy layout is drift, not precedent.** If existing code or a feature spec places tests elsewhere (e.g. a module's own `tests/` folder or `*.test.ts` files), new and modified tests still follow this section; moving the old ones is its own change — surface the drift to the developer, never silently mass-move files.
 
 ## Boundary rules (HARD)
 

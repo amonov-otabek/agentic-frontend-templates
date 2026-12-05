@@ -5,8 +5,8 @@ UI specifics live in `context/ui-rules.md` + `context/ui-context.md`; this file 
 
 ## Engineering mindset
 
-1. **Think first** — read the task block and relevant context before writing code.
-2. **Scope is sacred** — build what the task says; nothing more, nothing less.
+1. **Think first** — read the feature file and relevant context before writing code.
+2. **Scope is sacred** — build what the capability says; nothing more, nothing less.
 3. **Every change is verifiable** — if it can't be seen working or typed/built, it isn't done.
 4. **Clean over clever** — boring, readable code wins.
 5. **One thing at a time** — never mix refactoring with feature work.
@@ -66,7 +66,7 @@ UI specifics live in `context/ui-rules.md` + `context/ui-context.md`; this file 
 ## Styling
 
 - Tokens only: every color/size/radius/spacing comes from a token in `context/ui-context.md`
-  (CSS vars in `styles/globals.css`). Zero hardcoded hex/px/magic numbers — a QA rejection.
+  (CSS vars in `styles/globals.css`). Zero hardcoded hex/px/magic numbers — a gate failure.
 - Compose classes with `cn` (`shared/libs/utils.ts`); reuse `shared/components/ui` primitives.
   Do not add a second component or icon library.
 
@@ -97,7 +97,7 @@ UI specifics live in `context/ui-rules.md` + `context/ui-context.md`; this file 
 
 ## Comments, TODOs, dependencies
 
-- Comments explain *why*, not *what*. No TODO/FIXME/HACK without a linked task.
-- Prefer existing dependencies; a new one requires developer approval (note it in QA notes).
+- Comments explain *why*, not *what*. No TODO/FIXME/HACK without a linked bug or feature.
+- Prefer existing dependencies; a new one requires developer approval (note it in the build report).
 - Before using any third-party library, verify against the installed version's docs — APIs drift.
 - pnpm is the package manager (see `context/architecture.md`); do not introduce a second lockfile.
