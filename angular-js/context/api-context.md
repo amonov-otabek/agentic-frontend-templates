@@ -71,7 +71,7 @@ UI logic on `error.code`; `message` is server-localized and may change.
 
 ## Consumed-endpoints registry (living document)
 
-Updated by Builders with every backend endpoint this client calls; checked before
+Updated by the build with every backend endpoint this client calls; checked before
 adding a new call (reuse the existing service method > duplicate); audited by /review.
 One row per consumed `/api/v1` endpoint.
 

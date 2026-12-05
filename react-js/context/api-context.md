@@ -76,7 +76,7 @@ On a non-2xx status, a `false` envelope, or a parse failure, the client throws
 
 ## Consumed-endpoints registry (living document)
 
-Updated by Builders with every backend endpoint a feature calls; checked before adding a
+Updated by the build with every backend endpoint a feature calls; checked before adding a
 new call (reuse the existing `api/` function > duplicate); audited by `/review`. One row
 per distinct `/api/v1` endpoint the client consumes.
 

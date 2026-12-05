@@ -109,7 +109,7 @@ card padding `p-6` (24px), section gaps `gap-8`/`space-y-8` (32px), form field g
 
 ## Component registry (living document)
 
-Updated by Builders after every new component; checked by Builders before every new
+Updated by the build after every new component; checked by the build before every new
 component; audited by QA and `/review`. One entry per component:
 
 ```markdown
@@ -136,7 +136,7 @@ toggle, toggle-group, tooltip.
 icons, locale-switch, pager, sticky-header, theme-toggle.
 
 _(Feature components — e.g. `identity/components/sign-in-form`, `message/components/message-list`
-— are registered here by the Builder as each is built/changed.)_
+— are registered here by the build as each is built/changed.)_
 
 ## Invariants
 

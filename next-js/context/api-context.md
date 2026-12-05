@@ -60,7 +60,7 @@ message text (messages are i18n-localized server-side). `204 No Content` resolve
 
 ## Consumed endpoints (living registry)
 
-Updated by Builders with every backend endpoint the client calls (in a feature's `api/`
+Updated by the build with every backend endpoint the client calls (in a feature's `api/`
 folder); checked before adding a new call (reuse > duplicate); audited by `/review`.
 One row per consumed `/api/v1` endpoint. Auth = whether a bearer token is required.
 

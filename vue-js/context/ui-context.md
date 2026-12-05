@@ -100,7 +100,7 @@ button, card, dialog, dropdown-menu, form, input, table, sidebar, sonner, …) i
 and feature components** built on top of those primitives. App widgets already present:
 `shared/components/widgets/{icons, locale-switch, pager, sticky-header, theme-toggle}`.
 
-Updated by Builders after every new component; checked before every new component;
+Updated by the build after every new component; checked before every new component;
 audited by QA and `/review`. One entry per component:
 
 ```markdown

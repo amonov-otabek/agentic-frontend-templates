@@ -60,7 +60,7 @@ modular monolith). The app is built static via the Angular CLI and served by
 
 ## In scope (this milestone)
 
-- Feature areas become `context/features-list/` specs. The first is **01-setup-frontend**
+- Feature areas become `context/features/` specs. The first is **01-setup-frontend**
   (Angular CLI app + routing + HttpClient + interceptors + design tokens + Docker/nginx
   build). Auth and domain features follow.
 

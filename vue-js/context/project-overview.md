@@ -63,8 +63,7 @@ The backend's `roles`/`permissions` drive access; the client mirrors them via
 
 ## In scope (this milestone)
 
-- Feature areas become `context/features-list/` specs and are built per-feature via
-  `/parse-features` → `/start-build`. Identity is the reference; message/audit follow.
+- Feature areas become `context/features/` specs and are built per feature (build → `/review` → `/solve`). Identity is the reference; message/audit follow.
 
 ## Out of scope
 

@@ -73,7 +73,7 @@ Assert/branch on `error.code` (stable), not `message` (i18n-localized).
 
 ## Endpoint registry (living document)
 
-Updated by Builders with every endpoint a feature calls; checked before adding new
+Updated by the build with every endpoint a feature calls; checked before adding new
 calls (reuse > duplicate); audited by `/review`. One row per consumed `/api/v1`
 endpoint. (Backend ops/health endpoints are not consumed by the client and are exempt.)
 

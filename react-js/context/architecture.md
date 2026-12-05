@@ -1,7 +1,7 @@
 # Architecture Context
 
 HARD CONTRACT: file placement, stack choices, and boundary rules here are
-non-negotiable for Builders — QA rejects violations. This is the **Vite + React SPA**
+non-negotiable for agents — QA rejects violations. This is the **Vite + React SPA**
 client for `express-monolith-api`; keep it locked.
 
 ## Stack
@@ -42,7 +42,7 @@ Do not introduce a second lockfile.
 
 The **build is the typecheck gate**: `tsc -b` runs across `tsconfig.app.json` /
 `tsconfig.node.json` before Vite emits. The static `dist/` is what nginx serves in
-production (Dockerfile builds it, then copies into `nginx:alpine`). QA and Builders run
+production (Dockerfile builds it, then copies into `nginx:alpine`). Build, `/review`, `/solve` and QA run
 exactly these — keep them accurate.
 
 ## Folder structure
@@ -91,7 +91,7 @@ services/     ← non-React orchestration (e.g. token persistence) (optional)
 store/        ← zustand slice for feature-local state (optional)
 ```
 
-Every file a Builder creates must fit this tree; test files follow
+Every file an agent creates must fit this tree; test files follow
 **Test structure** below. New top-level folders require
 developer approval first.
 

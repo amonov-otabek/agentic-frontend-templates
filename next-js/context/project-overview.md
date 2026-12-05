@@ -57,7 +57,7 @@ served as a standalone Node server. It mirrors the backend's domain modules surf
 
 ## In scope (this milestone)
 
-- Feature areas become `context/features-list/` specs and `context/tasks-list/` task files.
+- Feature areas become `context/features/` specs.
   Identity is the reference slice; the remaining domain slices follow its shape.
 
 ## Out of scope

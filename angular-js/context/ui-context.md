@@ -130,7 +130,7 @@ Max content width 1280px, centered, horizontal padding `--space-6`.
 
 ## Component registry (living document)
 
-Updated by Builders after every new component; checked by Builders before every new
+Updated by the build after every new component; checked by the build before every new
 component; audited by QA and /review. One entry per component:
 
 ```markdown

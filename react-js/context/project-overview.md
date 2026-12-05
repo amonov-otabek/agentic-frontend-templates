@@ -63,7 +63,7 @@ to the API through a single typed `fetch` client.
 
 ## In scope (this milestone)
 
-- Feature areas become `context/features-list/` specs and build per backend module.
+- Feature areas become `context/features/` specs and build per backend module.
   Identity, message, audit are the reference-complete surfaces; notification,
   analytic, payment have scaffolds to fill in.
 

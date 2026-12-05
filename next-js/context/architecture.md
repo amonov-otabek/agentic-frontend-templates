@@ -1,7 +1,7 @@
 # Architecture Context
 
 HARD CONTRACT: file placement, stack choices, and boundary rules here are
-non-negotiable for Builders — QA rejects violations. This is the **Next.js web client**;
+non-negotiable for agents — QA rejects violations. This is the **Next.js web client**;
 keep it locked.
 
 ## Stack
@@ -39,7 +39,7 @@ Package manager: **pnpm** (single `pnpm-lock.yaml`; CI uses pnpm; do not introdu
 | Build (native gate) | `pnpm build` (`next build`) |
 | Start (prod) | `pnpm start` (`next start`) |
 
-QA and Builders run exactly these — keep them accurate. There is no separate
+Build, `/review`, `/solve` and QA run exactly these — keep them accurate. There is no separate
 typecheck/test script wired yet; `next build` is the compile gate.
 
 ## Folder structure
@@ -88,7 +88,7 @@ pages/        ← page-level compositions imported by app/ route files
 utils/        ← slice-local helpers (optional)
 ```
 
-Every file a Builder creates must fit this tree; test files follow
+Every file an agent creates must fit this tree; test files follow
 **Test structure** below. New top-level folders require
 developer approval first.
 
