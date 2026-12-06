@@ -122,7 +122,8 @@ component; audited by the build and `/review`. One entry per component:
 
 ### Primitives (`shared/components/ui/`)
 
-shadcn-style primitives are already vendored — **reuse, do not rebuild**. Available:
+shadcn primitives, added with the shadcn CLI the first time a feature needs one, then
+**reused, never rebuilt**. The set this app may use:
 accordion, alert, alert-dialog, aspect-ratio, avatar, badge, breadcrumb, button,
 button-group, calendar, card, carousel, chart, checkbox, collapsible, combobox, command,
 context-menu, dialog, direction, drawer, dropdown-menu, empty, field, hover-card,
