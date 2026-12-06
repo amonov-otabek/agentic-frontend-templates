@@ -1,7 +1,7 @@
 # Feature 08 — Frontend Testing & Quality Gates
 
 - Feature ID: FEAT-08
-- Status: in-progress
+- Status: todo
 - Depends on: FEAT-01, FEAT-02, FEAT-03, FEAT-04, FEAT-05, FEAT-06, FEAT-07, FEAT-09 (every surface that gets tested)
 - App: `vue-js`
 
@@ -21,28 +21,28 @@ flows; and automated a11y checks — all wired into runnable scripts and CI.
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every existing test is moved to its mirrored path and renamed to the stack suffix; nothing test-related remains under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder; the collected-test count is not lower after the move.
-- [x] Vitest + Testing Library + Playwright + axe installed and configured with `@`-alias resolution and a shared test setup.
-- [x] `test`, `test:coverage`, and `e2e` scripts run green locally.
+- [ ] Vitest + Testing Library + Playwright + axe installed and configured with `@`-alias resolution and a shared test setup.
+- [ ] `test`, `test:coverage`, and `e2e` scripts run green locally.
 - [ ] Coverage: branch ~83–86% and function ~72–84% on exercised code, but the v8
   `include` spans the full vendored shadcn UI library (~339 primitives) alongside
   38 feature components, so the **global statement gate of ≥80% is not met** (~12%
   overall / ~26% over features+libs). Closing it cleanly is a config decision
   (narrow the coverage `include` to app code, or test the UI primitives) and was
   left out of scope here since the task was add-tests-only. **Remaining gap.**
-- [x] Component tests cover one representative per feature domain (identity sign-in
+- [ ] Component tests cover one representative per feature domain (identity sign-in
   + sign-up, message compose, audit log table, analytic stat-cards, payment list +
   refund, notification list + mark-read); API client, store, service, and validator
   units covered; assertions use `error.code` / `error.fields`, not message text.
   - Not every form/table is covered yet (e.g. `users-table`, `invoice-list`,
     `preferences-form`, `forgot`/`reset` forms, query hooks) — **remaining gap.**
-- [x] Playwright e2e covers sign-in happy path, guard redirect, sign-out, and theme
+- [ ] Playwright e2e covers sign-in happy path, guard redirect, sign-out, and theme
   persistence, with mocked network. (sign-up→verify, forgot→reset, locale switch,
   and a per-feature domain flow each remain — **remaining gap.**)
-- [x] axe reports zero serious/critical violations on the landing page.
+- [ ] axe reports zero serious/critical violations on the landing page.
   - Dashboard/auth-page axe sweeps not yet added — **remaining gap.**
-- [x] CI workflow runs build (typecheck) + test + e2e on push/PR. (Lint is not yet
+- [ ] CI workflow runs build (typecheck) + test + e2e on push/PR. (Lint is not yet
   a CI step — **remaining gap.**)
-- [x] Tokens-only (tests add no styling); lint (0 errors), typecheck, build, unit,
+- [ ] Tokens-only (tests add no styling); lint (0 errors), typecheck, build, unit,
   and e2e all pass locally.
 - Out of scope: visual-regression snapshots and load testing.
 
@@ -63,8 +63,7 @@ flows; and automated a11y checks — all wired into runnable scripts and CI.
 
 All tests in this feature follow `context/architecture.md` → **Test structure**: `test/` — `main.spec.ts(x)`, `app.spec.ts(x)`, `setup.ts`, `helpers.ts(x)`, folders mirroring `src/` (`*.spec.ts(x)`), `e2e/` (`*.e2e-spec.ts`, own `helpers.ts` allowed). Any path elsewhere in this spec that sits outside that layout (`src/**/tests/`, `src/test/`, a root `tests/` or `e2e/`, `*.test.*`, `conftest.py`) describes the current/legacy suite — it is migrated by this feature, never extended.
 
-### What exists (real toolchain, scripts, suites)
-
+### Reference implementation (not shipped in this template)
 #### Toolchain & config (installed, working)
 
 - **Runner:** `vitest` + `@vitejs/plugin-vue` with `@vue/test-utils`,

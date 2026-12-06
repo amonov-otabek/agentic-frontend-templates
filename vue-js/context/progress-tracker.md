@@ -26,7 +26,7 @@ Statuses: `todo` · `in-progress` · `done` (derived from the capability checkbo
 | FEAT-05 | Payments & Invoices (Frontend) | todo | 0/6 | 0 | 2026-12-05 |
 | FEAT-06 | Notifications (Frontend) | todo | 0/6 | 0 | 2026-12-05 |
 | FEAT-07 | Messages (Frontend) | todo | 0/5 | 0 | 2026-12-05 |
-| FEAT-08 | Frontend Testing & Quality Gates | in-progress | 7/9 | 0 | 2026-12-05 |
+| FEAT-08 | Frontend Testing & Quality Gates | todo | 0/9 | 0 | 2026-12-06 |
 | FEAT-09 | Public Site (Frontend) | todo | 0/7 | 0 | 2026-12-05 |
 
 ---
@@ -38,6 +38,8 @@ scope change), with the gates that ran.
 
 - 2026-12-05: kit migrated to the build → /review → /solve workflow (`features/`, `bugs.md`).
   Capability counts are as written in the specs, not yet verified by `/review`.
+- 2026-12-06: template ships docs only — every capability reset to `[ ]`; "Template state"
+  notes renamed to "Reference implementation (not shipped)".
 
 ---
 

@@ -1,14 +1,14 @@
 # Feature 08 — Frontend Testing & QA
 
 - Feature ID: FEAT-08
-- Status: in-progress
+- Status: todo
 - Depends on: FEAT-01, FEAT-02, FEAT-03, FEAT-04, FEAT-05, FEAT-06, FEAT-07, FEAT-09
 - App: `react-js`
 
 > Source of truth for the **test harness**: unit/component tests (Vitest + Testing
-> Library), Playwright end-to-end flows, and accessibility checks. This spec reflects what
-> currently EXISTS in the repo — the installed tooling, configs, scripts, and the suites
-> that run — plus the remaining gaps that were intentionally left out of scope.
+> Library), Playwright end-to-end flows, and accessibility checks. This spec was written
+> against a reference implementation; this template contains docs only, so the tooling,
+> configs, scripts and suites below are all still to build.
 
 ## Goal
 
@@ -22,15 +22,15 @@ assertions — wired to pnpm scripts.
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every existing test is moved to its mirrored path and renamed to the stack suffix; nothing test-related remains under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder; the collected-test count is not lower after the move.
-- [x] Vitest (jsdom) + Testing Library + Playwright + axe are installed and configured;
+- [ ] Vitest (jsdom) + Testing Library + Playwright + axe are installed and configured;
       `test`, `test:watch`, `test:coverage`, `test:e2e`, `test:e2e:ui` scripts run.
-- [x] `renderWithProviders` (i18n + Query + router) and `src/test/setup.ts` exist and back the suite.
-- [x] `shared/libs/api.ts` is unit-tested (envelope unwrap, typed `ApiError`, 204, `meta`)
+- [ ] `renderWithProviders` (i18n + Query + router) and `src/test/setup.ts` exist and back the suite.
+- [ ] `shared/libs/api.ts` is unit-tested (envelope unwrap, typed `ApiError`, 204, `meta`)
       and `auth.service` is tested (persist/clear, refresh, pending-2FA).
-- [x] At least one component test per feature domain runs green against mocked query hooks / client.
-- [x] Playwright covers sign-in → dashboard, route-guard redirect, sign-out, locale + theme
+- [ ] At least one component test per feature domain runs green against mocked query hooks / client.
+- [ ] Playwright covers sign-in → dashboard, route-guard redirect, sign-out, locale + theme
       persistence, with the backend mocked via `page.route`; axe passes on the landing page.
-- [x] Component tests assert on `error.code` / `ApiError.fields`, never localized message text.
+- [ ] Component tests assert on `error.code` / `ApiError.fields`, never localized message text.
 - [ ] ≥80% coverage threshold enforced and measured (remaining gap).
 - [ ] `usePagination` / `usePermission` unit tests, per-feature read-flow e2e, axe on
       sign-in / dashboard / settings, and CI wiring (remaining gaps).
@@ -54,8 +54,7 @@ assertions — wired to pnpm scripts.
 
 All tests in this feature follow `context/architecture.md` → **Test structure**: `test/` — `main.spec.ts(x)`, `app.spec.ts(x)`, `setup.ts`, `helpers.ts(x)`, folders mirroring `src/` (`*.spec.ts(x)`), `e2e/` (`*.e2e-spec.ts`, own `helpers.ts` allowed). Any path elsewhere in this spec that sits outside that layout (`src/**/tests/`, `src/test/`, a root `tests/` or `e2e/`, `*.test.*`, `conftest.py`) describes the current/legacy suite — it is migrated by this feature, never extended.
 
-### What exists today
-
+### Reference implementation (not shipped in this template)
 #### Tooling & config (installed)
 
 - `vitest` (`jsdom` env) + `@vitest/coverage-v8`.
@@ -126,14 +125,14 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 
 ### Build breakdown (from the original spec)
 
-- [x] Install + configure Vitest, Testing Library, Playwright, axe; add test scripts.
-- [x] `renderWithProviders` helper (i18n + Query + router) and `src/test/setup.ts`.
-- [x] Unit-test `shared/libs/api.ts` (envelope, `ApiError`, 204, `meta`) and `auth.service`.
-- [x] At least one component test per feature (identity, analytic, audit, payment,
+- [ ] Install + configure Vitest, Testing Library, Playwright, axe; add test scripts.
+- [ ] `renderWithProviders` helper (i18n + Query + router) and `src/test/setup.ts`.
+- [ ] Unit-test `shared/libs/api.ts` (envelope, `ApiError`, 204, `meta`) and `auth.service`.
+- [ ] At least one component test per feature (identity, analytic, audit, payment,
       notification, message) against mocked hooks/client.
-- [x] Playwright: sign-in → dashboard, unauthenticated route-guard redirect, sign-out,
+- [ ] Playwright: sign-in → dashboard, unauthenticated route-guard redirect, sign-out,
       locale switch, theme toggle (backend mocked via `page.route`).
-- [x] Axe on the public landing page (no serious/critical violations).
+- [ ] Axe on the public landing page (no serious/critical violations).
 - [ ] Enforce ≥80% coverage threshold and measure it.
 - [ ] Unit tests for `usePagination` / `usePermission`.
 - [ ] Per-feature read-flow e2e + axe on sign-in / dashboard / settings.

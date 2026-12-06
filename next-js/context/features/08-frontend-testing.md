@@ -50,8 +50,7 @@ existing lint/format/build gates — runnable locally and in CI.
 
 All tests in this feature follow `context/architecture.md` → **Test structure**: `test/` — `main.spec.ts(x)`, `app.spec.ts(x)`, `setup.ts`, `helpers.ts(x)`, folders mirroring `src/` (`*.spec.ts(x)`), `e2e/` (`*.e2e-spec.ts`, own `helpers.ts` allowed). Any path elsewhere in this spec that sits outside that layout (`src/**/tests/`, `src/test/`, a root `tests/` or `e2e/`, `*.test.*`, `conftest.py`) describes the current/legacy suite — it is migrated by this feature, never extended.
 
-### What exists today
-
+### Reference implementation (not shipped in this template)
 #### Tooling & config
 
 - **Vitest** (jsdom) + **@testing-library/react** + **@testing-library/user-event** +
