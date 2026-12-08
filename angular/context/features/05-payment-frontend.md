@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (foundation), FEAT-02 (auth — these are authenticated screens)
 - App: `angular`
+- Prototype: pending
 
 > Build it with "build FEAT-05"; `/review 05` records what works.
 

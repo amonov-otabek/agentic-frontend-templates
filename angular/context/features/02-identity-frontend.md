@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (frontend foundation: api.service, interceptors, guards, theme, i18n)
 - App: `angular`
+- Prototype: pending
 
 > Build it with "build FEAT-02"; `/review 02` records what works.
 

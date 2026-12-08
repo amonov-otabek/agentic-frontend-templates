@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth + guarded dashboard)
 - App: `vue-vite`
+- Prototype: pending
 
 > Build it with "build FEAT-03"; `/review 03` records what works.
 

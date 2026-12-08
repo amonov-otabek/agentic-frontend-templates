@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (scaffold: API client, router, layouts, providers, i18n, theme)
 - App: `vue-vite`
+- Prototype: pending
 
 > Build it with "build FEAT-02"; `/review 02` records what works.
 

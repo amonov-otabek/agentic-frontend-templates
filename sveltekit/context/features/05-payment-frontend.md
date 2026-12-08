@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01, FEAT-02
 - App: `sveltekit`
+- Prototype: pending
 
 > Build it with "build FEAT-05"; `/review 05` records what works. Code in `src/lib/features/`
 > (+ thin files in `src/routes/`), specs at the mirrored path in `test/lib/`.

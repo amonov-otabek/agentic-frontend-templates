@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: 01, 02
 - App: `nextjs`
+- Prototype: pending
 
 > Build it with "build FEAT-04"; `/review 04` records what works.
 

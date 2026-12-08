@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (foundation: routing, layout shell, theme, i18n)
 - App: `angular`
+- Prototype: pending
 
 > Build it with "build FEAT-09"; `/review 09` records what works.
 

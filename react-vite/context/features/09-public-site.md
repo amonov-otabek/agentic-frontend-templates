@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (scaffold: public layout, theme, i18n, router)
 - App: `react-vite`
+- Prototype: pending
 
 > Build it with "build FEAT-09"; `/review 09` records what works.
 

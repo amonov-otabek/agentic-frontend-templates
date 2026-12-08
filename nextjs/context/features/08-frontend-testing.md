@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: 01, 02, 03, 04, 05, 06, 07, 09
 - App: `nextjs`
+- Prototype: not needed (no screens — test suite)
 
 > Build it with "build FEAT-08"; `/review 08` records what works.
 
