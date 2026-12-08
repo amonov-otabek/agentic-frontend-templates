@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth — guarded dashboard surface)
 - App: `react-vite`
 
-> Source of truth for the authenticated **notifications** surface: a notification feed with
-> unread tracking + mark-read actions, and a preferences form. Consumes the backend
-> `notification` domain.
+> Build it with "build FEAT-06"; `/review 06` records what works.
 
 ## Goal
 

@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (foundation), FEAT-02 (auth — these are authenticated screens)
 - App: `angular`
 
-> Source of truth for the frontend **message** surface, consuming the backend
-> `message` domain (async email/SMS delivery). This project is **empty (no code
-> exists yet)** — everything below is **TO BUILD**. Build it with "build FEAT-07"; `/review 07` records what works.
+> Build it with "build FEAT-07"; `/review 07` records what works.
 
 ## Goal
 

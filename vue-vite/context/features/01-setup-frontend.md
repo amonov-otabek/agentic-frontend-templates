@@ -5,11 +5,7 @@
 - Depends on: none
 - App: `vue-vite`
 
-> Source of truth for the **frontend foundation** of this Vite + Vue 3 SPA
-> template. Build it with "build FEAT-01"; `/review 01` records what works. This feature stands up a
-> runnable, production-grade shell — providers, routing, theming, i18n, and the
-> typed API client — but writes **no auth or domain logic**. Identity flows land
-> in FEAT-02; each consumed domain follows in FEAT-03…07.
+> Build it with "build FEAT-01"; `/review 01` records what works.
 
 ## Goal
 

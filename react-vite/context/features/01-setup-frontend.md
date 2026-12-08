@@ -5,10 +5,7 @@
 - Depends on: none
 - App: `react-vite`
 
-> Source of truth for the **frontend foundation** of this Vite + React SPA. It stands
-> up the runnable shell — stack, API client, providers, routing, theming, i18n, and the
-> nginx static build — and writes **no auth or business logic**. The identity feature
-> lands in FEAT-02.
+> Build it with "build FEAT-01"; `/review 01` records what works.
 
 ## Goal
 

@@ -5,10 +5,7 @@
 - Depends on: FEAT-01 (frontend foundation: api.service, interceptors, guards, theme, i18n)
 - App: `angular`
 
-> Source of truth for the **frontend identity layer**. This project is **empty
-> (no code exists yet)** — everything below is **TO BUILD**. Build it with "build FEAT-02"; `/review 02` records what works. This is the **largest**
-> spec: it builds the full auth surface, session/token handling, profile, and
-> RBAC route guards against the backend `identity` domain.
+> Build it with "build FEAT-02"; `/review 02` records what works.
 
 ## Goal
 

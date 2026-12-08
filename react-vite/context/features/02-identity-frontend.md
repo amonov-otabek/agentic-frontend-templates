@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (scaffold: API client, providers, router, layouts, theme, i18n)
 - App: `react-vite`
 
-> Source of truth for the **frontend identity layer**: the full auth surface, session +
-> token handling, profile, and the RBAC admin user-management surface. It wires the
-> `features/identity/*` modules to the backend identity API; it builds no backend.
+> Build it with "build FEAT-02"; `/review 02` records what works.
 
 ## Goal
 

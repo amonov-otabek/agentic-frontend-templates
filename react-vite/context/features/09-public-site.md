@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (scaffold: public layout, theme, i18n, router)
 - App: `react-vite`
 
-> Source of truth for the **public, no-auth** marketing surface rendered under
-> `PublicLayout` at `/`. It is the top-of-funnel landing area whose CTAs route visitors
-> into the auth flow (`/sign-up`, `/sign-in`); it consumes no authenticated API.
+> Build it with "build FEAT-09"; `/review 09` records what works.
 
 ## Goal
 

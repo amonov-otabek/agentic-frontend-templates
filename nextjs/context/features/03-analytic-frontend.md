@@ -5,9 +5,7 @@
 - Depends on: 01, 02
 - App: `nextjs`
 
-> Source of truth for the **analytics** feature slice — a guarded dashboard that
-> summarizes activity (stat cards + chart) and lists the raw event stream from the
-> backend analytic domain. The suggested build order is in `## Notes`.
+> Build it with "build FEAT-03"; `/review 03` records what works.
 
 ## Goal
 

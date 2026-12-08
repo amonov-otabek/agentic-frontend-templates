@@ -5,9 +5,7 @@
 - Depends on: 01, 02
 - App: `nextjs`
 
-> Source of truth for the **audit** feature slice — an admin-gated viewer over the
-> backend audit domain: a filterable audit-log table and a security-alerts table
-> with resolve. The suggested build order is in `## Notes`.
+> Build it with "build FEAT-04"; `/review 04` records what works.
 
 ## Goal
 

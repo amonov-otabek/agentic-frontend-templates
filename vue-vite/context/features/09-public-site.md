@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (scaffold: PublicLayout, router, i18n, theme)
 - App: `vue-vite`
 
-> Source of truth for the **public, no-auth** marketing/landing surface served by
-> the SPA. Build it with "build FEAT-09"; `/review 09` records what works. This is the top-of-funnel surface
-> whose CTAs route visitors into the auth flow (FEAT-02).
+> Build it with "build FEAT-09"; `/review 09` records what works.
 
 ## Goal
 

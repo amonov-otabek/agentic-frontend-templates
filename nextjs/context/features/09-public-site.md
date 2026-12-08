@@ -5,9 +5,7 @@
 - Depends on: 01
 - App: `nextjs`
 
-> Source of truth for the public-facing **marketing landing** under the `(public)`
-> route group — no auth, SEO-optimized, localized. Its CTAs route visitors into the
-> `(auth)` and `(protected)` areas. The suggested build order is in `## Notes`.
+> Build it with "build FEAT-09"; `/review 09` records what works.
 
 ## Goal
 

@@ -5,8 +5,7 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth + guarded dashboard)
 - App: `vue-vite`
 
-> Source of truth for the authenticated **analytics dashboard**. Build it with "build FEAT-03"; `/review 03` records what works.
-> Builds on the dashboard shell and API client.
+> Build it with "build FEAT-03"; `/review 03` records what works.
 
 ## Goal
 

@@ -5,11 +5,7 @@
 - Depends on: none
 - App: `angular`
 
-> Source of truth for the **frontend foundation** — the FEAT-01 of this Angular SPA.
-> This project is **empty (no code exists yet)** — everything below is **TO BUILD**.
-> Build it with "build FEAT-01"; `/review 01` records what works. This feature stands up a runnable, hardened Angular app shell; it writes
-> **no auth or domain logic** beyond the wiring the shell needs. Identity pages land
-> in FEAT-02.
+> Build it with "build FEAT-01"; `/review 01` records what works.
 
 ## Goal
 

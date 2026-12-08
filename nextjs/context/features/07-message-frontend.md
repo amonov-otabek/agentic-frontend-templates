@@ -5,9 +5,7 @@
 - Depends on: 01, 02
 - App: `nextjs`
 
-> Source of truth for the **message** feature slice — an authenticated compose +
-> list surface over the backend message domain (async email/SMS delivery). `##
-> Tasks` below is The suggested build order is in `## Notes`.
+> Build it with "build FEAT-07"; `/review 07` records what works.
 
 ## Goal
 

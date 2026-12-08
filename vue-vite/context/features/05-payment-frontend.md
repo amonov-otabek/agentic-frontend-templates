@@ -5,7 +5,6 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth + guarded dashboard)
 - App: `vue-vite`
 
-> Source of truth for the authenticated **payments + invoices** surface.
 > Build it with "build FEAT-05"; `/review 05` records what works.
 
 ## Goal

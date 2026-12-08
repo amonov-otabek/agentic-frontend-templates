@@ -5,8 +5,7 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth + guarded dashboard)
 - App: `vue-vite`
 
-> Source of truth for the authenticated **notifications** surface: feed, unread
-> badge, and preferences. Build it with "build FEAT-06"; `/review 06` records what works.
+> Build it with "build FEAT-06"; `/review 06` records what works.
 
 ## Goal
 

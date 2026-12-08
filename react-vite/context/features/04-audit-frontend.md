@@ -5,8 +5,7 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth — guarded dashboard surface)
 - App: `react-vite`
 
-> Source of truth for the authenticated **audit** surface: a filterable audit-log viewer
-> and a security-alerts panel with resolve actions. Consumes the backend `audit` domain.
+> Build it with "build FEAT-04"; `/review 04` records what works.
 
 ## Goal
 

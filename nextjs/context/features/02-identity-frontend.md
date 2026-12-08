@@ -5,12 +5,7 @@
 - Depends on: 01
 - App: `nextjs`
 
-> Source of truth for the **frontend identity layer** — the reference feature slice.
-> It wires the full auth surface end-to-end against the backend identity domain on
-> `${NEXT_PUBLIC_API_URL}/api/v1`: sign-up, sign-in (with optional 2FA), email
-> verification, forgot/reset password, two-factor, account settings (profile,
-> password, sessions, 2FA), and the RBAC-gated admin users area. The suggested build order is in `## Notes`. This is the largest slice (~33 files under
-> `src/features/identity/`).
+> Build it with "build FEAT-02"; `/review 02` records what works.
 
 ## Goal
 

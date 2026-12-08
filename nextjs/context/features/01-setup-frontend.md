@@ -5,11 +5,7 @@
 - Depends on: none
 - App: `nextjs`
 
-> Source of truth for the **frontend foundation** — the FEAT-01 of this Next.js web
-> client. It stands up the runnable App-Router shell, the typed envelope API client,
-> i18n, theming, providers, route groups, and the auth guard. It writes **no auth /
-> business logic** — the identity feature + auth pages land in FEAT-02; the domain
-> slices (analytic/audit/payment/notification/message) follow. The suggested build order is in `## Notes`.
+> Build it with "build FEAT-01"; `/review 01` records what works.
 
 ## Goal
 

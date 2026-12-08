@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (foundation), FEAT-02 (auth — these are authenticated screens)
 - App: `angular`
 
-> Source of truth for the frontend **analytics** surface, consuming the backend
-> `analytic` domain. This project is **empty (no code exists yet)** — everything below
-> is **TO BUILD**. Build it with "build FEAT-03"; `/review 03` records what works.
+> Build it with "build FEAT-03"; `/review 03` records what works.
 
 ## Goal
 

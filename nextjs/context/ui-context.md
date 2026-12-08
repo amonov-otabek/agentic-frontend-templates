@@ -134,7 +134,7 @@ toggle, toggle-group, tooltip.
 
 ### Shared widgets (`shared/components/widgets/`)
 
-icons, locale-switch, pager, sticky-header, theme-toggle.
+Planned (built by FEAT-01): `Icons`, `LocaleSwitch`, `Pager`, `StickyHeader`, `ThemeToggle`.
 
 _(Feature components — e.g. `identity/components/sign-in-form`, `message/components/message-list`
 — are registered here by the build as each is built/changed.)_

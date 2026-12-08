@@ -5,9 +5,7 @@
 - Depends on: 01, 02
 - App: `nextjs`
 
-> Source of truth for the **notification** feature slice — an authenticated
-> notification feed with unread tracking and a preferences form, over the backend
-> notification domain. The suggested build order is in `## Notes`.
+> Build it with "build FEAT-06"; `/review 06` records what works.
 
 ## Goal
 

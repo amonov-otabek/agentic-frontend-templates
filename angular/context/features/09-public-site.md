@@ -5,10 +5,7 @@
 - Depends on: FEAT-01 (foundation: routing, layout shell, theme, i18n)
 - App: `angular`
 
-> Source of truth for the **public, unauthenticated** marketing surface of the Angular
-> SPA. This project is **empty (no code exists yet)** — everything below is **TO
-> BUILD**. Build it with "build FEAT-09"; `/review 09` records what works. These pages require **no auth**; their CTAs route visitors into the app's
-> sign-up / sign-in.
+> Build it with "build FEAT-09"; `/review 09` records what works.
 
 ## Goal
 

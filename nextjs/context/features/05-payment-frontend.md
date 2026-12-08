@@ -5,9 +5,7 @@
 - Depends on: 01, 02
 - App: `nextjs`
 
-> Source of truth for the **payment** feature slice — an authenticated payments +
-> invoices surface over the backend payment domain: list/create/refund payments and
-> list/pay invoices. The suggested build order is in `## Notes`.
+> Build it with "build FEAT-05"; `/review 05` records what works.
 
 ## Goal
 

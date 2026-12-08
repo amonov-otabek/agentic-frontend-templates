@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth — guarded dashboard surface)
 - App: `react-vite`
 
-> Source of truth for the authenticated **messages** surface: compose an outbound message
-> (email/sms channel) and browse the message list with delivery status. Consumes the
-> backend `message` domain (async delivery).
+> Build it with "build FEAT-07"; `/review 07` records what works.
 
 ## Goal
 

@@ -5,8 +5,7 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth — guarded dashboard surface)
 - App: `react-vite`
 
-> Source of truth for the authenticated **payments** surface: a payments list with create
-> + refund, and an invoices list with a pay action. Consumes the backend `payment` domain.
+> Build it with "build FEAT-05"; `/review 05` records what works.
 
 ## Goal
 

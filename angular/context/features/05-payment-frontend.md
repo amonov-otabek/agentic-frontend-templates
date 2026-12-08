@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (foundation), FEAT-02 (auth — these are authenticated screens)
 - App: `angular`
 
-> Source of truth for the frontend **payment** surface, consuming the backend
-> `payment` domain. This project is **empty (no code exists yet)** — everything below
-> is **TO BUILD**. Build it with "build FEAT-05"; `/review 05` records what works.
+> Build it with "build FEAT-05"; `/review 05` records what works.
 
 ## Goal
 

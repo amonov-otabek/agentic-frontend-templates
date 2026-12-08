@@ -5,7 +5,6 @@
 - Depends on: FEAT-01 (scaffold), FEAT-02 (auth + guarded dashboard)
 - App: `vue-vite`
 
-> Source of truth for the authenticated **messages** surface: compose + list.
 > Build it with "build FEAT-07"; `/review 07` records what works.
 
 ## Goal

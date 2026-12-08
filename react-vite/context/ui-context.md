@@ -117,8 +117,8 @@ dialog, input, badge, tabs, sidebar, sonner, …) — reuse them; do not re-crea
 - Used by: pages/features using it
 ```
 
-_(empty — first entry added by the first UI build; the shadcn `ui/*` primitives and the
-existing widgets are the reusable baseline.)_
+_(empty — first entry added by the first UI build; shadcn `ui/*` primitives are added with the
+CLI when first needed, then reused.)_
 
 ## Invariants
 

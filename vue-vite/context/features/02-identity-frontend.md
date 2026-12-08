@@ -5,10 +5,7 @@
 - Depends on: FEAT-01 (scaffold: API client, router, layouts, providers, i18n, theme)
 - App: `vue-vite`
 
-> Source of truth for the **frontend identity layer**: the full auth surface,
-> session/token handling, profile, the security center, and RBAC admin pages.
-> Build it with "build FEAT-02"; `/review 02` records what works. This is the reference
-> feature — message/audit/analytic/payment/notification follow its shape.
+> Build it with "build FEAT-02"; `/review 02` records what works.
 
 ## Goal
 

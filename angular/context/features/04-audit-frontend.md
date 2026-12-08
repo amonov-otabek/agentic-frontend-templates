@@ -5,9 +5,7 @@
 - Depends on: FEAT-01 (foundation), FEAT-02 (auth — these are guarded, admin screens)
 - App: `angular`
 
-> Source of truth for the frontend **audit** surface, consuming the backend `audit`
-> domain. This project is **empty (no code exists yet)** — everything below is
-> **TO BUILD**. Build it with "build FEAT-04"; `/review 04` records what works.
+> Build it with "build FEAT-04"; `/review 04` records what works.
 
 ## Goal
 
