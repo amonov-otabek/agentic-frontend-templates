@@ -37,7 +37,7 @@ Pick one lockfile for the project and do not mix.
 | E2E | `npm run e2e` (Playwright) |
 | Production image (build) | `docker build -t angular-web .` |
 | Full dev stack | `docker compose -f docker/compose/docker-compose.dev.yml up` |
-| Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
+| Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 Build, `/review` and `/solve` run exactly these — keep them accurate.
 

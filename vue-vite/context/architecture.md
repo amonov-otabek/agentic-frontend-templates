@@ -39,7 +39,7 @@ Package manager: **pnpm** (`pnpm-lock.yaml`; Dockerfile uses `corepack` + `pnpm 
 | Preview prod build | `pnpm preview` |
 | Docker build (static → nginx) | `docker build -t vue-vite .` |
 | Full stack (compose) | `docker compose -f docker/compose/docker-compose.dev.yml up` |
-| Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
+| Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 Build, `/review` and `/solve` run exactly these — keep them accurate. `pnpm build` is the typecheck
 gate (`vue-tsc`); there is no separate typecheck script.

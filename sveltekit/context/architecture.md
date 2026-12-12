@@ -45,7 +45,7 @@ New integrations are added with `pnpm dlx sv add <name>` where an official add-o
 | E2E | `pnpm test:e2e` (Playwright against `pnpm build && pnpm preview`) |
 | Compile messages | `pnpm paraglide` (also runs in `dev`/`build` via the Vite plugin) |
 | Add shadcn-svelte component | `pnpm dlx shadcn-svelte@latest add <name>` |
-| Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
+| Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 Build, `/review` and `/solve` run exactly these — keep them accurate.
 
