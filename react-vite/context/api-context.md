@@ -1,6 +1,6 @@
 # API Context — Consumed Backend Surface
 
-Machine-readable contract for the **backend this SPA consumes** (`express-monolith-api`,
+Machine-readable contract for the **backend this SPA consumes** (`typescript-express-monolith-api`,
 `/api/v1`). The client does not define this contract — it mirrors it. This file is the
 shared reference for every feature `api/` and `queries/` module, and the living registry
 of endpoints the client actually calls. Keep it consistent with `context/architecture.md`

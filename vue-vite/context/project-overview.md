@@ -9,7 +9,7 @@ A production-ready **Vite + Vue 3 + TypeScript single-page web client**. A stati
 that surfaces the backend's domain features (identity, messaging, notification,
 payment, audit, analytics) to end users — built once with Vite and served as static
 assets by `nginx:alpine` with a client-side routing fallback. It talks to the
-`express-monolith-api` over HTTP using a typed fetch client and the shared response
+`typescript-express-monolith-api` over HTTP using a typed fetch client and the shared response
 envelope.
 
 ## Goals
@@ -27,7 +27,7 @@ envelope.
 | Public site | Vue Router `PublicLayout` (`/`) | anonymous visitors |
 | Auth pages | `AuthLayout` (`/sign-in`, `/sign-up`, `/forgot-password`, `/two-factor`, …) | signing-in users |
 | Dashboard | `DashboardLayout` (`/dashboard`, `/messages`, `/users`, …) — `requiresAuth` | authenticated users |
-| Backend API | `express-monolith-api` (`/api/v1`) via typed `api` client | consumed, not hosted |
+| Backend API | `typescript-express-monolith-api` (`/api/v1`) via typed `api` client | consumed, not hosted |
 
 ## Core flows
 

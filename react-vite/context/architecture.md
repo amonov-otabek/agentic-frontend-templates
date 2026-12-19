@@ -2,7 +2,7 @@
 
 HARD CONTRACT: file placement, stack choices, and boundary rules here are
 non-negotiable for agents — the gates reject violations. This is the **Vite + React SPA**
-client for `express-monolith-api`; keep it locked.
+client for `typescript-express-monolith-api`; keep it locked.
 
 ## Stack
 

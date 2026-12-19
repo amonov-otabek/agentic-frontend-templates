@@ -1,7 +1,7 @@
 # API Context — Backend Surface (consumed)
 
 Machine-readable contract for the backend this client **consumes** (the
-`express-monolith-api` modular monolith). This frontend does not define the API; it
+`typescript-express-monolith-api` modular monolith). This frontend does not define the API; it
 binds to it. `context/api-rules.md` says how to call endpoints; this file IS the
 contract they share. Keep it consistent with `context/architecture.md`.
 

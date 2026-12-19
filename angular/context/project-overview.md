@@ -8,7 +8,7 @@ exists yet; the stack and flows below are the proposed, locked starting point.
 
 A production-grade **Angular single-page web client** (latest Angular, standalone
 components, no NgModules). It is a sibling to the `nextjs`, `react-vite`, and `vue-vite`
-SPA templates and consumes the **same backend API** (the `express-monolith-api`
+SPA templates and consumes the **same backend API** (the `typescript-express-monolith-api`
 modular monolith). The app is built static via the Angular CLI and served by
 `nginx:alpine` with SPA fallback, exactly like the Vite-based SPA siblings.
 
@@ -26,7 +26,7 @@ modular monolith). The app is built static via the Angular CLI and served by
 | --- | --- | --- |
 | Web SPA | Angular (standalone) + Angular Router | end users in a browser |
 | Static host | `nginx:alpine` (SPA fallback) | production delivery |
-| Backend API | `express-monolith-api` (`/api/v1`) | consumed over HTTPS |
+| Backend API | `typescript-express-monolith-api` (`/api/v1`) | consumed over HTTPS |
 | Dev server | `ng serve` (HMR) | developers |
 
 ## Core flows

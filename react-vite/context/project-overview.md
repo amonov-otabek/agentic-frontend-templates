@@ -2,7 +2,7 @@
 
 A concise, high-level summary of this project. Every agent reads this before any
 feature work. This is the **React (Vite) SPA web client** for the
-`express-monolith-api` backend.
+`typescript-express-monolith-api` backend.
 
 ## What we are building
 
@@ -69,7 +69,7 @@ to the API through a single typed `fetch` client.
 
 ## Out of scope
 
-- Backend/API implementation (owned by `express-monolith-api`; this client only
+- Backend/API implementation (owned by `typescript-express-monolith-api`; this client only
   consumes it — see `context/api-context.md`).
 - Server-side rendering and any server runtime (this is a static Vite SPA; the
   `nextjs` template covers SSR).

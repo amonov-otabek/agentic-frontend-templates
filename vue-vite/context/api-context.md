@@ -1,7 +1,7 @@
 # API Context — Consumed Backend Surface
 
 Machine-readable contract for the backend this SPA **consumes** (the
-`express-monolith-api`): the envelope, auth model, shared conventions, and the living
+`typescript-express-monolith-api`): the envelope, auth model, shared conventions, and the living
 registry of endpoints the client calls. `context/api-rules.md` says how to wire a
 feature's data layer; this file IS the contract that layer depends on. Keep it
 consistent with `context/architecture.md` and the backend's own API docs.

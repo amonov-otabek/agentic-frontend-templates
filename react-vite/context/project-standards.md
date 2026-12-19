@@ -1,7 +1,7 @@
 # Project Standards
 
 Implementation rules for all code. This is the **Vite + React SPA** client for
-`express-monolith-api`. Treat as locked.
+`typescript-express-monolith-api`. Treat as locked.
 
 ## Engineering mindset
 
