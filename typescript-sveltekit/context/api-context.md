@@ -38,13 +38,22 @@ message text (messages are i18n-localized server-side). `204 No Content` resolve
 ## Auth model
 
 - Mechanism: **JWT** — access token + refresh token pair returned on sign-in / sign-up.
-  The client holds the access token in memory (`setAccessToken`) and persists both to
+  The client holds the access token in memory (the auth store) and persists both to
   `localStorage`; the refresh token is used to re-auth. `Authorization: Bearer <token>` is
   attached automatically to every request; `credentials: 'include'` is sent.
 - 2FA: when sign-in returns `requires_two_fa`, the `pending_token` is stashed in
   `sessionStorage` and exchanged at `/api/v1/2fa/verify` for the real token pair.
-- Route guarding is client-side: `(protected)/+layout.ts` (`ssr = false`) redirects
-  unauthenticated users to the `(auth)` group. Public endpoints: sign-in/up, forgot/reset password, verify-email links.
+- Session status is `restoring | authenticated | anonymous` (identity auth store). Route
+  guarding is client-side: `(protected)/+layout.ts` (`ssr = false`) awaits the session restore
+  and redirects to the `(auth)` group only on a settled `anonymous`.
+- Public endpoints (no bearer required): sign-in/up, refresh, 2FA verify, forgot/reset
+  password, verify-email links.
+- `401` from a protected endpoint → the client refreshes once (single-flight: parallel `401`s
+  share one `POST /auth/refresh`) and retries; a request that raced a finished refresh retries
+  with the new token without refreshing again. `401` from a public endpoint → no refresh, a
+  typed `ApiError` shown inline (wrong credentials / code). Only a failed refresh clears the
+  session and routes to sign-in.
+- `403` → typed forbidden `ApiError` shown in place; the session is kept.
 
 ## Pagination convention
 

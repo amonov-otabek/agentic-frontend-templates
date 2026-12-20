@@ -31,12 +31,14 @@ modular monolith). The app is built static via the Angular CLI and served by
 
 ## Core flows
 
-1. A visitor lands on a public route (login, register, marketing). Unauthenticated
-   access to a protected route is redirected to login by a route guard.
+1. A visitor lands on a public route (sign-in, sign-up, marketing). A route guard waits for
+   the session status to settle and redirects only anonymous access to a protected route to
+   sign-in.
 2. A user authenticates (email/phone + password, OAuth, or 2FA) via the backend and
    receives a JWT access + refresh token pair, stored and managed by an auth service.
 3. Authenticated requests go through a typed API service; an HTTP interceptor attaches
-   the bearer token and, on `401`, attempts a refresh-and-retry before redirecting.
+   the bearer token and, on `401`, runs one shared refresh-and-retry; only a failed refresh
+   signs the user out (a `403` never does).
 4. Feature pages (smart components) call services, render state via signals, and
    compose presentational components from the design system.
 

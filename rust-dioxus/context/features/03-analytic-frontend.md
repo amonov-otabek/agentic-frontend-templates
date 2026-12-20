@@ -16,9 +16,9 @@ The admin analytics dashboard: stat cards, an events trend chart, and a paginate
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] Analytics route is guarded and admin-gated; renders inside the dashboard shell.
+- [ ] Analytics route is guarded and admin-gated (a non-admin sees the forbidden state — a 403 never signs out); renders inside the dashboard shell.
 - [ ] Stat cards render the summary from `GET /analytics/dashboard`.
-- [ ] Events trend chart renders as an SVG chart component using chart tokens only.
+- [ ] Events trend chart renders with the SVG chart component (`shared/components/ui/chart.rs`) using chart tokens only.
 - [ ] Event list paginates against `GET /analytics/events` using `meta`.
 - [ ] Loading / empty / error states on each panel; errors branch on `error.code`.
 - [ ] Tokens-only styling, a11y, `cargo fmt` + `dx fmt`, clippy (`-D warnings`, both targets), `dx build --release`, and `cargo test --test spec` pass; design lint has zero errors.

@@ -18,7 +18,7 @@ action, themed and localized.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/audit` is guarded and reachable from the dashboard; restricted to elevated roles.
+- [ ] `/audit` is guarded and reachable from the dashboard; restricted to elevated roles — other users see the forbidden state (a `403` never signs out).
 - [ ] Audit log table paginates and filters by user/action/entity against the API.
 - [ ] Alerts table filters by severity/resolved and renders severity badges.
 - [ ] Resolve action calls `PATCH /audit/alerts/:id/resolve`, updates the row, and surfaces success/error.
@@ -40,7 +40,7 @@ action, themed and localized.
 
 ## Notes
 
-### Scope (real pages, routes, components, composables)
+### Scope (pages, routes, components, composables)
 
 - **Page** (`src/features/audit/pages/audit-page.vue`): mounted at `/audit` under
   `DashboardLayout` (`requiresAuth`, `meta.titleKey:'nav.audit'`).

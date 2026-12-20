@@ -36,6 +36,10 @@ Statuses: `todo` · `in-progress` · `done` (derived from the capability checkbo
 Append-only, newest first. One dated line per significant event (build, review, solve,
 scope change), with the gates that ran.
 
+- 2026-12-20: template review — auth rules made explicit (`403` keeps the session,
+  single-flight refresh, session status `restoring | authenticated | anonymous` for the
+  guard); realtime transport marked TBD (Open questions); capability counts unchanged. Docs
+  only, nothing built.
 - 2026-12-06: template created (SvelteKit 2 + Svelte 5); every capability starts `[ ]`.
 
 ---
@@ -43,3 +47,10 @@ scope change), with the gates that ran.
 ## Open questions
 
 Questions waiting for the developer, with the options and the recommendation.
+
+- **Realtime transport for the live unread count (FEAT-06)** — `context/architecture.md` →
+  Stack says TBD and `context/api-context.md` names no realtime endpoint. Options: (a)
+  polling with TanStack Query `refetchInterval`, (b) native `WebSocket` with the JWT in the
+  handshake, (c) `socket.io-client` if the backend speaks Socket.IO. Recommended: (a) until
+  the backend's realtime contract is written into `context/api-context.md`. Decided at
+  `/setup`; then replace the TBD row.

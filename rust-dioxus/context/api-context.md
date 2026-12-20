@@ -12,7 +12,7 @@ them consistent with `context/architecture.md`.
 
 ## Response envelope (every endpoint, no exceptions)
 
-Encoded once in `src/shared/api.rs`; the client unwraps `data` for callers and throws on failure.
+Encoded once in `src/shared/api.rs`; the client unwraps `data` for callers and returns `Err(ApiError)` on failure.
 
 ```rust
 #[derive(Deserialize)]
@@ -36,13 +36,23 @@ message text (messages are i18n-localized server-side). `204 No Content` resolve
 ## Auth model
 
 - Mechanism: **JWT** — access token + refresh token pair returned on sign-in / sign-up.
-  The client holds the access token in memory (`setAccessToken`) and persists both to
+  The client holds the access token in memory (the auth context) and persists both to
   `localStorage`; the refresh token is used to re-auth. `Authorization: Bearer <token>` is
-  attached automatically to every request; `credentials: 'include'` is sent.
+  attached automatically to every request; browser requests are sent with credentials
+  included.
 - 2FA: when sign-in returns `requires_two_fa`, the `pending_token` is stashed in
   `sessionStorage` and exchanged at `/api/v1/2fa/verify` for the real token pair.
-- Route guarding is client-side: the protected layout in `src/routes.rs` redirects
-  unauthenticated users to the `(auth)` group. Public endpoints: sign-in/up, forgot/reset password, verify-email links.
+- Session status is `Restoring | Authenticated | Anonymous` (auth context). Route guarding
+  is client-side: the protected layout in `src/routes.rs` renders the loading state while
+  `Restoring` and redirects to sign-in only on a settled `Anonymous`.
+- Public endpoints (no bearer required): sign-in/up, refresh, 2FA verify, forgot/reset
+  password, verify-email links.
+- `401` from a protected endpoint → the client refreshes once (single-flight: parallel `401`s
+  share one `POST /auth/refresh`) and retries; a request that raced a finished refresh retries
+  with the new token without refreshing again. `401` from a public endpoint → no refresh, an
+  `ApiError` shown inline (wrong credentials / code). Only a failed refresh clears the session
+  and routes to sign-in.
+- `403` → forbidden `ApiError` shown in place; the session is kept.
 
 ## Pagination convention
 
@@ -68,7 +78,7 @@ One row per consumed `/api/v1` endpoint. Auth = whether a bearer token is requir
 ## Invariants
 
 1. No backend call outside a feature's `api.rs`, and every call goes through the typed
-   client — no bare `fetch`.
+   client — no bare `reqwest` / `web_sys::fetch`.
 2. No response shape trusted outside the envelope; always unwrap via the client.
 3. DTOs/response types are defined once in the feature's `types.rs` and imported — never
    hand-duplicated across layers.

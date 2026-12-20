@@ -43,7 +43,7 @@ action, served by the backend payment domain, themed and localized.
 
 ## Notes
 
-### Scope (real pages, routes, components, composables)
+### Scope (pages, routes, components, composables)
 
 - **Page** (`src/features/payment/pages/payments-page.vue`): mounted at
   `/payments` under `DashboardLayout` (`requiresAuth`, `meta.titleKey:'nav.payments'`).

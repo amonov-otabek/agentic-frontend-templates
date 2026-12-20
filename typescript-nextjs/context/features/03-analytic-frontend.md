@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-03
 - Status: todo
-- Depends on: 01, 02
+- Depends on: FEAT-01, FEAT-02
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -18,8 +18,8 @@ and a paginated event list — fetched through TanStack Query and rendered with
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] Analytics route is guarded (unauthenticated → sign-in) and renders inside the
-      dashboard shell.
+- [ ] Analytics route is guarded (a settled `anonymous` session → sign-in) and renders
+      inside the dashboard shell.
 - [ ] Stat cards render `DashboardSummary` from `GET /analytics/dashboard`.
 - [ ] Events chart renders the trend via `recharts` from the events data.
 - [ ] Event list paginates against `GET /analytics/events` using `meta`
@@ -33,16 +33,16 @@ and a paginated event list — fetched through TanStack Query and rendered with
 ### Consumed API
 
 Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
-`features/analytic/api/analytics.api.ts`.
+`features/analytic/api/analyticsApi.ts`.
 
 - `GET /analytics/dashboard` → `DashboardSummary`
 - `GET /analytics/events?page&limit` → paginated `AnalyticsEvent[]` (`meta`)
 
 ### UI / components used
 
-- `features/analytic/components/{stat-cards,events-chart,event-list}.tsx`.
+- `features/analytic/components/{StatCards,EventsChart,EventList}.tsx`.
 - Shared UI: `card`, `chart` (recharts wrapper), `table`, `skeleton`, `empty`,
-  `pagination`/`pager`; `usePagination` hook; dashboard shell from `(protected)`.
+  `pagination` / the `Pager` widget; `usePagination` hook; dashboard shell from `(protected)`.
 
 ## Notes
 
@@ -55,10 +55,10 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
 - **Chart:** `EventsChart.tsx` renders an events trend via `recharts`
   (`shared/components/ui/chart`).
 - **Event list:** `EventList.tsx` paginated table of `AnalyticsEvent` rows with
-  `usePagination` + `pager`.
-- **Queries:** `queries/analytics.queries.ts` — `useDashboard`, `useEvents(query)`
-  with a key factory; list invalidation on relevant mutations (read-mostly slice).
-- **Types:** `types/analytics.types.ts` — `DashboardSummary`, `AnalyticsEvent`,
+  `usePagination` + `Pager`.
+- **Queries:** `queries/useDashboard.ts`, `queries/useEvents.ts` (`useEvents(query)`)
+  with the key factory `queries/analyticsKeys.ts`; list invalidation on relevant mutations (read-mostly slice).
+- **Types:** `types/analyticsTypes.ts` — `DashboardSummary`, `AnalyticsEvent`,
   `EventListQuery`.
 - **Out of scope:** event ingestion/writing (backend-owned); custom report builder.
 

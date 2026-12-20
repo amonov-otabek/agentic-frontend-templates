@@ -13,7 +13,8 @@ file says how to use it. Agents read both before any UI work; the gates enforce 
    lists live INSIDE the component's template as explicit markup — pages pass only
    dynamic data. No `@for`/`*ngFor` over static literal arrays.
 3. **Pages orchestrate, components render.** A page composes sections; it never
-   contains section markup inline. Extract to standalone `components/<feature>/<concern>` components.
+   contains section markup inline. Extract to standalone components in
+   `features/<name>/components/<concern>` (`context/architecture.md` → Feature shape).
 4. **Check the registry first.** Before building any component, check the registry
    in `context/ui-context.md`. If it exists, reuse it exactly; if you build it, register it.
 

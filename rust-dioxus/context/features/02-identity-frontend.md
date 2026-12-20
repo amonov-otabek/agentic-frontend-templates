@@ -18,11 +18,11 @@ The identity surface against the backend identity module: sign-up, sign-in with 
 
 - [ ] Sign-up and sign-in work against the live API; tokens land in the auth context and `localStorage`.
 - [ ] 2FA: a `requires_two_fa` response stashes `pending_token` in `sessionStorage`; the two-factor page exchanges it for the real pair.
-- [ ] Session restore on reload via the refresh token; sign-out revokes it and clears all state.
-- [ ] Protected routes redirect unauthenticated users to sign-in and return them to the original route.
+- [ ] Session restore on reload via the refresh token moves the status `Restoring` → `Authenticated` | `Anonymous`; sign-out revokes it and clears all state; a 401 from sign-in / sign-up / refresh / 2FA verify shows an inline credentials error with no refresh.
+- [ ] Protected routes redirect only a settled `Anonymous` session to sign-in and return the user to the original route; a signed-in user who reloads a deep link stays on it.
 - [ ] Email verification (link), forgot → reset password flows work.
 - [ ] Settings: profile edit, password change, 2FA setup (QR) → enable → disable, sessions list and revoke.
-- [ ] Admin users area gated by `use_permission("admin")` + the guard: list with search and pagination, toggle active, change role.
+- [ ] Admin users area gated by `use_permission("admin")` + the guard: list with search and pagination, toggle active, change role; a non-admin sees the forbidden state (a 403 never signs out).
 - [ ] `validator` errors and server `error.fields` map onto the same form fields; logic branches on `error.code`.
 - [ ] Tokens-only styling, a11y, `cargo fmt` + `dx fmt`, clippy (`-D warnings`, both targets), `dx build --release`, and `cargo test --test spec` pass; design lint has zero errors.
 

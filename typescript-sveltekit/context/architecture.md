@@ -24,6 +24,7 @@ foundation for the **SvelteKit web client** of the backend monolith API; keep it
 | Icons / charts | `@lucide/svelte`, `layerchart` (shadcn-svelte charts)            | iconography, charts |
 | Utilities      | `clsx` + `tailwind-merge` (`cn`), `tailwind-variants`, `date-fns` | helpers |
 | Toasts         | `svelte-sonner`                                                  | notifications |
+| Realtime       | **TBD — decided at `/setup`.** Options: native `WebSocket` (JWT in the handshake), `socket.io-client` (only if the backend speaks Socket.IO), polling with TanStack Query `refetchInterval` (no dependency). Recommended: polling until the backend's realtime contract is written into `context/api-context.md`, then the client that matches it | live notification count (FEAT-06) |
 | Testing        | Vitest + `@testing-library/svelte` (jsdom), Playwright + `@axe-core/playwright` | tests |
 | Quality        | ESLint 9 + `eslint-plugin-svelte`, Prettier + `prettier-plugin-svelte`, `svelte-check` | lint / format / types |
 | Build          | `vite build` → `build/` (Node server); Docker multi-stage → `node:22-alpine` | compile / package |
@@ -123,8 +124,8 @@ Source → spec mapping (`src/` is dropped, `lib/` is kept):
 ```
 src/routes/+layout.svelte                             → test/main.spec.ts (provider stack)
 src/hooks.ts + src/routes/(protected)/+layout.ts      → test/app.spec.ts
-src/lib/features/auth/validators/signIn.ts            → test/lib/features/auth/validators/signIn.spec.ts
-src/lib/features/auth/components/SignInForm.svelte    → test/lib/features/auth/components/SignInForm.spec.ts
+src/lib/features/identity/validators/signIn.ts        → test/lib/features/identity/validators/signIn.spec.ts
+src/lib/features/identity/components/SignInForm.svelte → test/lib/features/identity/components/SignInForm.spec.ts
 src/lib/shared/runes/usePermission.svelte.ts          → test/lib/shared/runes/usePermission.spec.ts
 ```
 
@@ -188,8 +189,32 @@ src/lib/shared/runes/usePermission.svelte.ts          → test/lib/shared/runes/
   refresh token persisted for re-auth. 2FA challenge stashed in `sessionStorage` across the
   sign-in → two-factor hop. Because tokens are browser-only, `(auth)` and `(protected)` set
   `export const ssr = false`.
-- **Route guards**: `(protected)/+layout.ts` redirects unauthenticated users to sign-in
-  (`redirect(307, localizeHref('/sign-in'))`).
+- **Session status**: the identity auth store (`authStore.svelte.ts`) holds
+  `status: 'restoring' | 'authenticated' | 'anonymous'`. It starts as `restoring`; the session
+  restore runs once in the browser (stored tokens, refreshed once if needed) and settles it
+  to `authenticated` or `anonymous`. The store exposes that restore as one shared promise.
+  Sign-in sets `authenticated`; sign-out and a failed refresh set `anonymous`.
+- **Route guards**: `(protected)/+layout.ts` (`ssr = false`) awaits the session restore in
+  `load` and decides only on a settled status — it never reads a token or flag that is still
+  being filled. `anonymous` → `redirect(307, localizeHref('/sign-in'))` with the requested URL
+  kept (`?redirect=`) and restored after sign-in; `(auth)/+layout.ts` sends an `authenticated`
+  user to the dashboard the same way. While the restore is pending the user sees the loading
+  placeholder of the shell in `src/app.html`, never a flash of sign-in. The server never
+  guards these groups — it cannot see the tokens.
+- **401 → refresh (single-flight)**: only the typed client refreshes. A `401` from a protected
+  endpoint starts `POST /auth/refresh` as one shared in-flight promise — parallel `401`s wait
+  for the same refresh — and the request is retried once with the new token. A request whose
+  `401` arrives after a refresh has already finished (it was sent with the old token) retries
+  with the current token; it does not refresh again. A `401` from a public auth endpoint
+  (`/auth/sign-in`, `/auth/sign-up`, `/auth/refresh`, `/2fa/verify`, forgot / reset password,
+  verify-email) never triggers a refresh: it is a typed `ApiError` shown inline as a
+  credentials error. Only a `401` whose refresh fails clears the session (tokens, auth store,
+  query cache) and routes to sign-in. The refresh call and the session-lost callback are
+  registered with the client by the identity `authService.ts` — `shared/` never imports a
+  feature.
+- **403 is not a sign-out**: a `403` is a typed forbidden `ApiError` rendered in place (the
+  forbidden state of the screen); the session stays. A non-admin who opens an admin screen
+  sees the forbidden state, not sign-in.
 - **i18n**: every user-facing string comes from Paraglide messages (`m.key()`); URLs are
   locale-prefixed; links use `localizeHref`.
 - **Query keys**: each feature owns a key factory; mutations invalidate by key.

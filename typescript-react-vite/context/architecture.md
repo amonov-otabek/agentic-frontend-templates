@@ -24,10 +24,12 @@ client for `typescript-express-monolith-api`; keep it locked.
 | Theming               | `next-themes` (class strategy, system default)         | light / dark mode  |
 | Fonts                 | `@fontsource-variable/geist` (Geist Variable)          | typography         |
 | Toasts                | `sonner`                                                | notifications      |
+| Charts                | **TBD — decided at `/setup`.** Options: `recharts` (what the shadcn `chart` primitive wraps), `visx`, `chart.js` via `react-chartjs-2`. Recommended: `recharts` + the shadcn `chart` primitive — no second charting layer, colors from `--chart-1…5` | data viz (FEAT-03) |
+| Testing               | Vitest + Testing Library (`@testing-library/react`, jsdom); Playwright + `@axe-core/playwright` for e2e / a11y | tests (wired by FEAT-01) |
 | Quality               | ESLint 10 (flat config) + Prettier + Husky + lint-staged | lint/format/hooks |
 | Serve (prod)          | `nginx:alpine` static server (`nginx.conf`, SPA fallback) | production hosting |
 
-Package manager: a `pnpm-lock.yaml` is present and is canonical for this template.
+Package manager: **pnpm** — one `pnpm-lock.yaml`, canonical for this template.
 Do not introduce a second lockfile.
 
 ## Commands
@@ -39,12 +41,15 @@ Do not introduce a second lockfile.
 | Format | `pnpm format` / check: `pnpm format:check` |
 | Typecheck + Build (native gate) | `pnpm build` (`tsc -b` project refs, then `vite build` → static `dist/`) |
 | Preview prod build | `pnpm preview` |
+| Unit/component tests | `pnpm test` (`vitest run`) |
+| E2E | `pnpm test:e2e` (Playwright against `pnpm build && pnpm preview`) |
 | Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 The **build is the typecheck gate**: `tsc -b` runs across `tsconfig.app.json` /
 `tsconfig.node.json` before Vite emits. The static `dist/` is what nginx serves in
 production (Dockerfile builds it, then copies into `nginx:alpine`). Build, `/review` and `/solve` run
-exactly these — keep them accurate.
+exactly these — keep them accurate. The test commands exist from FEAT-01 on (see Test
+structure, rule 8).
 
 ## Folder structure
 
@@ -54,17 +59,17 @@ TypeScript / Vite path alias: `@/*` → `src/*` (one alias only — defined in b
 ```
 src/
 ├── main.tsx                  ← bootstrap: createRoot → <Providers><RouterProvider/></Providers>
-├── middleware.ts             ← inert placeholder (SPAs have no server middleware; see file)
+├── middleware.ts             ← inert placeholder: a comment only (SPAs have no server middleware)
 ├── app/
 │   ├── router.tsx            ← createBrowserRouter; mounts every layout + page
 │   ├── HomePage.tsx          ← public landing
 │   └── DashboardPage.tsx     ← dashboard index
-├── layout/                   ← shell chrome: public/auth/dashboard layouts, headers, sidebar, footer
+├── layout/                   ← shell chrome: PublicLayout, AuthLayout, DashboardLayout, headers, sidebar, footer (PascalCase files)
 ├── features/<name>/          ← one folder per backend domain module (see Feature shape)
 ├── shared/
 │   ├── components/
 │   │   ├── ui/               ← shadcn primitives (button, card, table, dialog, …) — do not hand-edit
-│   │   ├── widgets/          ← app-specific shared widgets (icons, pager, theme-toggle, …)
+│   │   ├── widgets/          ← app-specific shared widgets (Icons, Pager, ThemeToggle, LocaleSwitch, StickyHeader)
 │   │   └── provider/         ← Providers, query/theme/i18n providers
 │   ├── hooks/                ← cross-feature hooks (use-mobile, usePagination, usePermission, …)
 │   ├── i18n/                 ← i18next setup + messages/{en,ru,uz}.json + routing
@@ -83,7 +88,7 @@ scripts/                      ← deploy.sh, health.sh
 
 ```
 api/          ← thin functions over shared/libs/api (one file per backend resource)
-queries/      ← TanStack Query hooks + a typed query-key factory (useX / useCreateX)
+queries/      ← TanStack Query hooks, one per file named after the hook (useX.ts / useCreateX.ts) + a typed query-key factory (<name>Keys.ts)
 types/        ← TS interfaces mirroring backend models + DTOs
 components/    ← presentational feature components (render-only)
 pages/        ← route entry components (orchestrate: hooks → compose components)
@@ -116,7 +121,7 @@ Source → spec mapping:
 
 ```
 src/main.tsx                                      → test/main.spec.tsx
-src/features/auth/queries/useSignIn.ts            → test/features/auth/queries/useSignIn.spec.ts
+src/features/identity/queries/useSignIn.ts        → test/features/identity/queries/useSignIn.spec.ts
 src/shared/libs/api.ts                            → test/shared/libs/api.spec.ts
 ```
 
@@ -127,7 +132,7 @@ src/shared/libs/api.ts                            → test/shared/libs/api.spec.
 5. **No catch-all spec.** Logic shared across the app is tested at the mirrored path of the file that owns it — never in a "global" / "misc" / "utils" spec.
 6. **Specs import only source code and the helpers file** — never another spec, never a fixture defined inside another spec.
 7. **End-to-end tests** live only in `test/e2e/` (Playwright), named `<flow>.e2e-spec.ts`. Unit/integration specs never go there; the e2e folder may hold one `helpers` file of its own (route/bridge mocks, launch fixtures).
-8. **Runner config follows the folder.** No test runner is wired yet. When one is added (Vitest + Testing Library, Playwright): include `test/**/*.spec.{ts,tsx}`, exclude `test/e2e/**`, `setupFiles: ['test/setup.ts']`, Playwright `testDir: ./test/e2e`, coverage measures `src/`; then add the commands to the table above. If the config disagrees with this section, fix the config in the same change.
+8. **Runner config follows the folder.** FEAT-01 wires the runners (Vitest + Testing Library, Playwright) and creates the four fixed root files and `e2e/`, so gate 4 can run from the first feature on: Vitest includes `test/**/*.spec.{ts,tsx}`, excludes `test/e2e/**`, `setupFiles: ['test/setup.ts']`; Playwright `testDir: ./test/e2e`; coverage measures `src/`. The commands are `pnpm test` and `pnpm test:e2e` (Commands table). If the config disagrees with this section, fix the config in the same change.
 9. **Same tree in every template.** The root file names (`main`, `app`, `setup`, `helpers`, `e2e/`) are identical across all stacks, so a developer moving between a TS and a Python API finds the same layout. A change to this rule is applied to every template at once.
 10. **Legacy layout is drift, not precedent.** If existing code or a feature spec places tests elsewhere (e.g. a module's own `tests/` folder or `*.test.ts` files), new and modified tests still follow this section; moving the old ones is its own change — surface the drift to the developer, never silently mass-move files.
 
@@ -154,10 +159,31 @@ src/shared/libs/api.ts                            → test/shared/libs/api.spec.
   paths, attaches the in-memory bearer token, unwraps the envelope, and throws a typed
   `ApiError(status, code, message, fields?)` on failure.
 - **Auth token**: held in memory (`setAccessToken`) + persisted in `localStorage`
-  (access/refresh) by `features/identity/services/auth.service.ts`; hydrated on startup
+  (access/refresh) by `features/identity/services/authService.ts`; hydrated on startup
   via `loadSession()`.
-- **Route guards** are UX-only: dashboard routes check `isAuthenticated()` and redirect
-  to `/sign-in`. The backend is the source of truth for authz.
+- **Session status**: the identity auth store holds
+  `status: 'restoring' | 'authenticated' | 'anonymous'`. It starts as `restoring`;
+  `loadSession()` runs once on startup and settles it: `authenticated` (stored tokens
+  accepted, refreshed once if needed) or `anonymous`. Sign-in sets `authenticated`; sign-out
+  and a failed refresh set `anonymous`.
+- **Route guards** are UX-only and read the session status, never a token or flag that is
+  still being filled: the dashboard guard renders the loading state while `restoring` and
+  redirects only on a settled status — `anonymous` → `/sign-in` with the requested URL kept
+  (`?redirect=`) and restored after sign-in; the auth group sends an `authenticated` user to
+  `/dashboard`. The backend is the source of truth for authz.
+- **401 → refresh (single-flight)**: only the API client refreshes. A `401` from a protected
+  endpoint starts `POST /auth/refresh` as one shared in-flight promise — parallel `401`s wait
+  for the same refresh — and the request is retried once with the new token. A request whose
+  `401` arrives after a refresh has already finished (it was sent with the old token) retries
+  with the current token; it does not refresh again. A `401` from a public auth endpoint
+  (`/auth/sign-in`, `/auth/sign-up`, `/auth/refresh`, `/2fa/verify`, forgot / reset password,
+  verify-email) never triggers a refresh: it is a typed `ApiError` shown inline as a
+  credentials error. Only a `401` whose refresh fails clears the session (tokens, auth store,
+  query cache) and routes to `/sign-in`. The refresh call and the session-lost callback are
+  registered with the client by `authService.ts` — `shared/` never imports a feature.
+- **403 is not a sign-out**: a `403` is a typed forbidden `ApiError` rendered in place (the
+  forbidden state of the screen); the session stays. A non-admin who opens `/users` or
+  `/audit` sees the forbidden state, not `/sign-in`.
 - **Providers** are composed once in `shared/components/provider/Providers.tsx`
   (i18n → theme → query → toaster) and mounted in `main.tsx`.
 - **Response envelope** (mirrors backend, `shared/libs/api.ts`):

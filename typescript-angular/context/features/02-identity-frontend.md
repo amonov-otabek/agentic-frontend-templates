@@ -20,14 +20,20 @@ localized.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `features/identity/api/` matches the canonical `/api/v1` identity contract above
-      (paths + envelope), registered in `context/api-context.md`.
+- [ ] `features/identity/services/` matches the canonical `/api/v1` identity contract
+      below (paths + envelope), registered in `context/api-context.md`.
 - [ ] Sign-up (email/phone + password) and sign-in work against the backend; access
       token in memory, refresh persisted per strategy; tokens never logged.
-- [ ] Refresh rotation works: expired access → silent refresh-and-retry; revoked
-      refresh → forced sign-out + redirect to `/auth/sign-in`.
-- [ ] Protected routes guarded by `auth.guard`; admin routes guarded by `role.guard`;
-      authenticated users skip the public auth group.
+- [ ] Refresh rotation works: expired access → one silent refresh shared by parallel
+      `401`s, each request retried once; revoked refresh → sign-out + redirect to
+      `/auth/sign-in`; a `401` from sign-in / sign-up / refresh / 2FA verify shows an inline
+      credentials error with no refresh; a `403` shows the forbidden state and keeps the
+      session.
+- [ ] Session restore settles the status (`restoring` → `authenticated` | `anonymous`);
+      protected routes guarded by `auth.guard` wait while `restoring` and redirect only a
+      settled `anonymous` session — a signed-in user who reloads a deep link stays on it,
+      and sign-in returns to the requested URL; admin routes guarded by `role.guard` show
+      the forbidden state to a non-admin; authenticated users skip the public auth group.
 - [ ] Email verification (code + magic link) and phone verification work; resend
       respects rate limit and surfaces `429` cleanly.
 - [ ] forgot → reset → change-password flows work.
@@ -108,21 +114,25 @@ pages own state and call services.
 #### Services / state (`features/identity/services/` + `core/auth/`)
 
 - `auth.service` (core) — token store via signals (`accessToken` in memory, refresh
-  per strategy), `currentUser` signal, `status` signal (`authenticated`/`guest`/`loading`),
+  per strategy), `currentUser` signal, `status` signal (`restoring`/`authenticated`/`anonymous`),
   `setUser`/`clear`, session hydration on app launch.
-- Feature services wrapping the core `api.service`: `auth.api` (sign-up/in/refresh/logout),
-  `verify.api`, `password.api`, `twofa.api`, `session.api`, `device.api`, `oauth.api`,
-  `profile.api`, `admin.api`. Components never call `HttpClient`.
+- Feature services (`services/*.service.ts`) wrapping the core `api.service`:
+  `identity-auth.service` (sign-up/in/refresh/logout), `verify.service`, `password.service`,
+  `twofa.service`, `session.service`, `device.service`, `oauth.service`, `profile.service`,
+  `admin.service`. Components never call `HttpClient`.
 - Reactive Forms + typed validators (`validators/auth.validators.ts`) for every form,
   mirroring backend validation and surfacing `error.fields` on submit failure.
 
 #### Guards / interceptors
 
-- `auth.guard` — protected routes require an authenticated session; else redirect to
-  `/auth/sign-in`; authenticated users are bounced out of the public auth group.
-- `role.guard` — `/admin/**` requires the `admin` role claim; `403` otherwise.
-- Relies on FEAT-01's `auth.interceptor` for bearer attach + `401` refresh-rotation
-  and `error.interceptor` for typed errors.
+- `auth.guard` — waits while the status is `restoring`; a settled `anonymous` session on
+  a protected route → `/auth/sign-in` (requested URL kept and restored after sign-in);
+  authenticated users are bounced out of the public auth group.
+- `role.guard` — `/admin/**` requires the `admin` role claim; a signed-in user without it
+  sees the forbidden state in place (the session stays).
+- Relies on FEAT-01's `auth.interceptor` for bearer attach + the single-flight `401`
+  refresh-rotation and `error.interceptor` for typed errors (a `403` never signs out) —
+  rules in `context/architecture.md` → Cross-cutting invariants.
 
 ## Implementation home
 

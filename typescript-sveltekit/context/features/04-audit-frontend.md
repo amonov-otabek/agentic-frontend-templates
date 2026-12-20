@@ -17,7 +17,7 @@ The admin audit viewer: a filterable audit-log table and a security-alerts table
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] Audit route is guarded and admin-gated; renders in the dashboard shell.
+- [ ] Audit route is guarded and admin-gated (a non-admin sees the forbidden state — a 403 never signs out); renders in the dashboard shell.
 - [ ] Audit-log table paginates against `GET /audit` and filters by user / action / date (filters in the URL query).
 - [ ] Alerts table paginates against `GET /audit/alerts` and filters by severity / resolved.
 - [ ] Resolving an alert calls `PATCH /audit/alerts/:id/resolve` and invalidates the alerts query.

@@ -19,7 +19,7 @@ Statuses: `todo` · `in-progress` · `done` (derived from the capability checkbo
 
 | Feature | Title | Status | Capabilities ([x]/total) | Open bugs | Updated |
 | ------- | ----- | ------ | ------------------------ | --------- | ------- |
-| FEAT-01 | Frontend Setup & Scaffold | todo | 0/8 | 0 | 2026-12-05 |
+| FEAT-01 | Frontend Setup & Scaffold | todo | 0/9 | 0 | 2026-12-20 |
 | FEAT-02 | Identity & Auth (Frontend) | todo | 0/10 | 0 | 2026-12-05 |
 | FEAT-03 | Analytics Dashboard (Frontend) | todo | 0/6 | 0 | 2026-12-05 |
 | FEAT-04 | Audit Log Viewer (Frontend) | todo | 0/6 | 0 | 2026-12-05 |
@@ -40,6 +40,10 @@ scope change), with the gates that ran.
   Capability counts are as written in the specs, not yet verified by `/review`.
 - 2026-12-06: template ships docs only — every capability reset to `[ ]`; "Template state"
   notes renamed to "Reference implementation (not shipped)".
+- 2026-12-20: template review — auth rules corrected (`403` keeps the session, single-flight
+  refresh, session status `restoring | authenticated | anonymous` for the router guard); test
+  harness moved into FEAT-01 (+1 capability); FEAT-08 follows the runners named in
+  `context/architecture.md`. Docs only, nothing built.
 
 ---
 

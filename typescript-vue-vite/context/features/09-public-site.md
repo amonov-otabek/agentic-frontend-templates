@@ -42,7 +42,7 @@ and per-route document metadata — themed and localized, no auth required.
 
 ## Notes
 
-### Scope (real pages, routes, components)
+### Scope (pages, routes, components)
 
 - **Home** (`src/app/HomeView.vue`): mounted at `/` (route name `home`) under
   `PublicLayout` — hero / value prop / feature highlights / CTA into `/sign-up`

@@ -97,7 +97,7 @@ Use Tailwind's type scale utilities; do not set raw `px` font sizes.
 The shadcn-vue primitive library under `shared/components/ui/*` (accordion, alert,
 button, card, dialog, dropdown-menu, form, input, table, sidebar, sonner, …) is the
 **base layer** — reuse it; do not rebuild a primitive. This registry tracks **app-level
-and feature components** built on top of those primitives. App widgets already present:
+and feature components** built on top of those primitives. App widgets created by FEAT-01:
 `shared/components/widgets/{icons, locale-switch, pager, sticky-header, theme-toggle}`.
 
 Updated by the build after every new component; checked before every new component;

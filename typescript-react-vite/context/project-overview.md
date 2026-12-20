@@ -37,8 +37,8 @@ to the API through a single typed `fetch` client.
 1. A visitor signs in (email/phone + password, optional 2FA challenge); the auth
    service persists the access + refresh token pair and sets the in-memory bearer
    token used by the API client.
-2. Guarded dashboard routes check for a stored session; unauthenticated users are sent
-   to `/sign-in`. Authenticated requests carry `Authorization: Bearer <token>`.
+2. Guarded dashboard routes wait for the session status to settle (`restoring` →
+   `authenticated` | `anonymous`); only anonymous users are sent to `/sign-in`. Authenticated requests carry `Authorization: Bearer <token>`.
 3. Pages read server state via TanStack Query hooks (`useQuery` / `useMutation`) that
    call feature API modules; mutations invalidate the relevant query keys to refetch.
 4. Responses arrive in the backend envelope (`{ success, data, meta? }`); the API
@@ -64,8 +64,8 @@ to the API through a single typed `fetch` client.
 ## In scope (this milestone)
 
 - Feature areas become `context/features/` specs and build per backend module.
-  Identity, message, audit are the reference-complete surfaces; notification,
-  analytic, payment have scaffolds to fill in.
+  Identity is the reference slice; the other domain slices follow its shape. Nothing is
+  built yet — the template ships docs only.
 
 ## Out of scope
 

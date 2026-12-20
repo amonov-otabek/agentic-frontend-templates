@@ -30,10 +30,12 @@ served as a standalone Node server. It mirrors the backend's domain modules surf
 
 ## Core flows
 
-1. A visitor signs in (email + password, with optional 2FA) via the `(auth)` group;
-   the auth service stores the JWT access + refresh pair and primes the in-memory bearer token.
-2. Authenticated navigation enters the `(protected)` group; the layout guard checks the
-   session and redirects unauthenticated users to sign-in.
+1. A visitor signs in (email + password, with optional 2FA) on the auth layout's pages;
+   the identity feature stores the JWT access + refresh pair and primes the in-memory bearer
+   token in the auth context.
+2. Authenticated navigation enters the protected layout; its guard waits for the session
+   status to settle (`Restoring` → `Authenticated` | `Anonymous`) and redirects only
+   anonymous users to sign-in.
 3. Pages render feature `pages/` which compose feature `components/`; data is fetched
    through `use_resource` over the typed API client (each feature's `api.rs`).
 4. Mutations (compose message, create payment, update profile) call the API client,

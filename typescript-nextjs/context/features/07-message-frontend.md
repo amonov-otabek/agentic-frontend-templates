@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-07
 - Status: todo
-- Depends on: 01, 02
+- Depends on: FEAT-01, FEAT-02
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -31,7 +31,7 @@ Query in the dashboard shell.
 ### Consumed API
 
 Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
-`features/message/api/message.api.ts`.
+`features/message/api/messageApi.ts`.
 
 - `GET /messages?page&limit&status` → paginated `Message[]`
 - `GET /messages/:id` → `Message`
@@ -39,10 +39,10 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
 
 ### UI / components used
 
-- `features/message/components/{message-compose-form,message-list}.tsx`.
+- `features/message/components/{MessageComposeForm,MessageList}.tsx`.
 - Shared UI: `field`/`input`/`textarea`/`label`, `select`/`native-select`
   (channel + status filter), `button`, `table`, `badge` (status), `dialog`/`sheet`
-  (detail), `pagination`/`pager`, `empty`, `skeleton`, `sonner`; `usePagination`,
+  (detail), `pagination` / the `Pager` widget, `empty`, `skeleton`, `sonner`; `usePagination`,
   `use-toast` hooks.
 
 ## Notes
@@ -55,10 +55,11 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
   (`email` | `sms`), recipient, subject/body — calling `createMessage`.
 - **List** (`MessageList.tsx`): paginated `Message` rows with a status filter
   (queued / sent / failed) and per-row detail.
-- **Queries:** `queries/message.queries.ts` — `useMessages(query)`,
-  `useMessage(id)`, `useCreateMessage`; create invalidates the messages list key.
-- **Validators / types:** `validators/message.validator.ts`;
-  `types/message.types.ts` — `Message`, `CreateMessageDto`, `MessageListQuery`.
+- **Queries** (`queries/`, one hook per file): `useMessages.ts`, `useMessage.ts`,
+  `useCreateMessage.ts` + the key factory `messageKeys.ts`; create invalidates the
+  messages list key.
+- **Validators / types:** `validators/createMessage.ts`;
+  `types/messageTypes.ts` — `Message`, `CreateMessageDto`, `MessageListQuery`.
 - **Out of scope:** worker/provider delivery internals (backend-owned); inbound
   message threads / conversations.
 

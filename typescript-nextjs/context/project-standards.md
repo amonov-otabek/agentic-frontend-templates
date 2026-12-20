@@ -67,7 +67,7 @@ launch`). `kit_check.py --debt` lists them all.
   (`api.get/getPaginated/post/put/patch/delete`). No bare `fetch` in components/pages.
 - Server state is TanStack Query only. Each feature defines a **query-key factory** and uses it
   for `useQuery`/`useMutation`; mutations invalidate the affected keys on success.
-- Paginated lists use `api.getPaginated` and the `meta { total, page, limit }` it returns.
+- Paginated lists use `api.getPaginated` and the `meta { page, limit, total, totalPages }` it returns.
 - Never store server data in Zustand; Zustand is for client/UI/session state.
 
 ## Forms, responses & errors
@@ -79,6 +79,9 @@ launch`). `kit_check.py --debt` lists them all.
   `error.code` (errors are i18n-localized — never branch on message text).
 - Every async surface renders all states: loading, empty, error, success. No silent failures,
   no empty catch blocks.
+- Auth errors follow `context/architecture.md` → Cross-cutting invariants: a `401` is refreshed
+  once (single-flight) by the client and only a failed refresh signs the user out; a `403` is
+  a forbidden state shown in place and never clears the session.
 - Surface user-facing failures via `sonner` toasts or inline field errors — never leak raw errors.
 
 ## State & immutability
@@ -116,8 +119,9 @@ launch`). `kit_check.py --debt` lists them all.
   mirrors its source file — see `context/architecture.md` → **Test structure**. Never beside a
   source file, never inside a module/feature folder. `setup` keeps the suite
   self-contained: tests run on a clean checkout with no developer `.env`.
-- New behavior ships with at least a happy-path check plus one edge/error case where a test
-  harness exists; pre-existing checks stay green. The `next build` compile gate must pass.
+- New behavior ships with at least a happy-path check plus one edge/error case (the harness
+  is wired by FEAT-01: `pnpm test`); pre-existing checks stay green. The `next build` compile
+  gate must pass.
 
 ## Comments, TODOs, dependencies
 

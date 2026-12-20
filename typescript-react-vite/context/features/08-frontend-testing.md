@@ -10,24 +10,27 @@
 
 ## Goal
 
-A working test suite for the SPA: Vitest + React Testing Library for component/unit tests
+The full test suite for the SPA, on top of the harness FEAT-01 wires (runners, config,
+fixed root test files): breadth of Vitest + React Testing Library component/unit tests
 (with a mocked API client and mocked query hooks), Playwright for critical e2e user flows
-against a `vite preview` build with intercepted backend responses, and automated a11y
-assertions — wired to pnpm scripts.
+against a `vite preview` build with intercepted backend responses, automated a11y
+assertions, and coverage — wired to pnpm scripts and CI.
 
 ## Capabilities
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every spec sits at its mirrored path with the stack suffix; nothing test-related lives under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder.
-- [ ] Vitest (jsdom) + Testing Library + Playwright + axe are installed and configured;
-      `test`, `test:watch`, `test:coverage`, `test:e2e`, `test:e2e:ui` scripts run.
-- [ ] `renderWithProviders` (i18n + Query + router) and `src/test/setup.ts` exist and back the suite.
-- [ ] `shared/libs/api.ts` is unit-tested (envelope unwrap, typed `ApiError`, 204, `meta`)
-      and `auth.service` is tested (persist/clear, refresh, pending-2FA).
+- [ ] `@axe-core/playwright` is added to the FEAT-01 harness, and the `test:watch`,
+      `test:coverage` and `test:e2e:ui` scripts run next to `test` / `test:e2e`; every spec
+      uses `renderWithProviders` from `test/helpers.tsx` (no second helper or setup file).
+- [ ] `shared/libs/api.ts` is unit-tested (envelope unwrap, typed `ApiError`, 204, `meta`,
+      single-flight `401` refresh, public-endpoint `401`, `403` keeps the session) and
+      `authService` is tested (persist/clear, refresh, pending-2FA, status `restoring` →
+      settled).
 - [ ] At least one component test per feature domain runs green against mocked query hooks / client.
-- [ ] Playwright covers sign-in → dashboard, route-guard redirect, sign-out, locale + theme
-      persistence, with the backend mocked via `page.route`; axe passes on the landing page.
+- [ ] Playwright covers sign-in → dashboard, route-guard redirect, reload of a deep link
+      while signed in, sign-out, locale + theme persistence, with the backend mocked via `page.route`; axe passes on the landing page.
 - [ ] Component tests assert on `error.code` / `ApiError.fields`, never localized message text.
 - [ ] ≥80% coverage threshold enforced and measured.
 - [ ] `usePagination` / `usePermission` unit tests, per-feature read-flow e2e, axe on
@@ -42,9 +45,9 @@ assertions — wired to pnpm scripts.
 
 ### UI / components used
 
-- Test utilities under `src/test/*` (`renderWithProviders` wrapping i18n / Query / router);
-  e2e helpers under `e2e/helpers/*`; existing feature components and pages as units under
-  test.
+- Test utilities in `test/helpers.tsx` (`renderWithProviders` wrapping i18n / Query / router)
+  and `test/setup.ts`; e2e helpers in `test/e2e/helpers.ts`; the feature components and
+  pages as units under test.
 
 ## Notes
 
@@ -52,11 +55,11 @@ assertions — wired to pnpm scripts.
 
 All tests in this feature follow `context/architecture.md` → **Test structure**: `test/` — `main.spec.ts(x)`, `app.spec.ts(x)`, `setup.ts`, `helpers.ts(x)`, folders mirroring `src/` (`*.spec.ts(x)`), `e2e/` (`*.e2e-spec.ts`, own `helpers.ts` allowed).
 
-### Build breakdown (from the original spec)
+### Build breakdown
 
-- [ ] Install + configure Vitest, Testing Library, Playwright, axe; add test scripts.
-- [ ] `renderWithProviders` helper (i18n + Query + router) and `src/test/setup.ts`.
-- [ ] Unit-test `shared/libs/api.ts` (envelope, `ApiError`, 204, `meta`) and `auth.service`.
+- [ ] Add `@axe-core/playwright` and the `test:watch` / `test:coverage` / `test:e2e:ui` scripts
+      (Vitest, Testing Library, Playwright, `test/setup.ts` and `test/helpers.tsx` come from FEAT-01).
+- [ ] Unit-test `shared/libs/api.ts` (envelope, `ApiError`, 204, `meta`, `401` / `403` rules) and `authService`.
 - [ ] At least one component test per feature (identity, analytic, audit, payment,
       notification, message) against mocked hooks/client.
 - [ ] Playwright: sign-in → dashboard, unauthenticated route-guard redirect, sign-out,

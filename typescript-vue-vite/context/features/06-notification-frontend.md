@@ -43,7 +43,7 @@ backend notification domain, themed and localized.
 
 ## Notes
 
-### Scope (real pages, routes, components, composables)
+### Scope (pages, routes, components, composables)
 
 - **Page** (`src/features/notification/pages/notifications-page.vue`): mounted at
   `/notifications` under `DashboardLayout` (`requiresAuth`,

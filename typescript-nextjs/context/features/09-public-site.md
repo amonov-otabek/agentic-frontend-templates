@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-09
 - Status: todo
-- Depends on: 01
+- Depends on: FEAT-01
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -39,8 +39,10 @@ visitors into sign-ups — fully public, statically rendered where possible.
 
 ### UI / components used
 
-- `src/app/[locale]/(public)/{layout,page}.tsx`; `src/layout/{public-header,public-footer}.tsx`;
-  shared widgets `locale-switch`, `theme-toggle`, `icons`; `button`/`buttonVariants`,
+- `src/app/[locale]/(public)/{layout,page}.tsx` (thin);
+  `features/marketing/pages/LandingPage.tsx` + `features/marketing/components/*`;
+  `src/layout/{PublicHeader,PublicFooter}.tsx`;
+  shared widgets `LocaleSwitch`, `ThemeToggle`, `Icons`; `button`/`buttonVariants`,
   `card`, `accordion` (FAQ), `carousel` (hero) from `shared/components/ui/*`;
   `Link` from `shared/i18n/navigation`.
 
@@ -50,9 +52,12 @@ visitors into sign-ups — fully public, statically rendered where possible.
 
 - **Route group:** `src/app/[locale]/(public)/` with its own `layout.tsx` wrapping
   pages in the marketing shell (header + footer), separate from the dashboard shell.
-- **Landing** (`(public)/page.tsx`): hero (tagline / title / subtitle), primary CTAs
-  (`get-started` → `(auth)` sign-up, `learn-more`), value-prop / how-it-works
-  sections, footer. Expand the existing minimal landing into the marketing page(s).
+- **Landing** (`features/marketing/pages/LandingPage.tsx`, rendered by the thin
+  `(public)/page.tsx` — route files hold no section markup, `context/architecture.md` →
+  Boundary rules 1–2): hero (tagline / title / subtitle), primary CTAs (`get-started` →
+  `(auth)` sign-up, `learn-more`), value-prop / how-it-works sections as
+  `features/marketing/components/<Concern>.tsx`, footer. Create the landing and any
+  supporting marketing page(s).
 - **Marketing shell:** `src/layout/PublicHeader.tsx` (logo, locale switch, theme
   toggle, sign-in / sign-up CTAs) + `src/layout/PublicFooter.tsx` (links, socials).
 - **i18n:** all copy through `next-intl` under the `marketing.*` / `common.*` keys in

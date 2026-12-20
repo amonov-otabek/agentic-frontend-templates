@@ -17,7 +17,7 @@ The admin analytics dashboard: stat cards, an events trend chart, and a paginate
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] Analytics route is guarded and admin-gated; renders inside the dashboard shell.
+- [ ] Analytics route is guarded and admin-gated (a non-admin sees the forbidden state — a 403 never signs out); renders inside the dashboard shell.
 - [ ] Stat cards render the summary from `GET /analytics/dashboard`.
 - [ ] Events trend chart renders with `layerchart` (shadcn-svelte chart) using chart tokens only.
 - [ ] Event list paginates against `GET /analytics/events` using `meta`.

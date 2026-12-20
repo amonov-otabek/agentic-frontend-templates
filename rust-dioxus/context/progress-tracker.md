@@ -36,6 +36,10 @@ Statuses: `todo` · `in-progress` · `done` (derived from the capability checkbo
 Append-only, newest first. One dated line per significant event (build, review, solve,
 scope change), with the gates that ran.
 
+- 2026-12-20: template review — auth rules made explicit (`403` keeps the session,
+  single-flight refresh, session status `Restoring | Authenticated | Anonymous` for the
+  guard); realtime transport marked TBD (Open questions); capability counts unchanged. Docs
+  only, nothing built.
 - 2026-12-19: template created (Rust + Dioxus 0.7); every capability starts `[ ]`.
 
 ---
@@ -43,3 +47,9 @@ scope change), with the gates that ran.
 ## Open questions
 
 Questions waiting for the developer, with the options and the recommendation.
+
+- **Realtime transport for the live unread count (FEAT-06)** — `context/architecture.md` →
+  Stack says TBD and `context/api-context.md` names no realtime endpoint. Options: (a)
+  polling (restart the `use_resource` on an interval), (b) `gloo-net` WebSocket, (c)
+  `web-sys` `WebSocket` directly. Recommended: (a) until the backend's realtime contract is
+  written into `context/api-context.md`. Decided at `/setup`; then replace the TBD row.

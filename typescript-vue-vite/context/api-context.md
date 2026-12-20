@@ -44,9 +44,18 @@ Assert/branch on `error.code` (stable), not `message` (i18n-localized).
 - Storage: `auth.access_token` / `auth.refresh_token` in localStorage; rehydrated on
   startup (`loadSession`). A short-lived 2FA challenge token lives in sessionStorage
   (`auth.pending_2fa`) across the sign-in → two-factor navigation.
-- Guarding: `requiresAuth` routes are gated by a `vue-router` `beforeEach` guard
-  (`isAuthenticated()` checks the stored access token); no session → redirect to
-  `/sign-in`. Public: home, sign-in/up, forgot/reset password, verify-email.
+- Session status is `restoring | authenticated | anonymous` (`auth.store`). Guarding:
+  `requiresAuth` routes are gated by a `vue-router` `beforeEach` guard that waits while the
+  status is `restoring` and redirects to `/sign-in` only on a settled `anonymous`. Public
+  routes: home, sign-in/up, forgot/reset password, verify-email.
+- Refresh (single-flight): a `401` from a protected endpoint triggers one
+  `POST /auth/refresh` shared by every request that got a `401` meanwhile, then each retries
+  once; a request that raced a finished refresh retries with the new token without
+  refreshing again. A `401` from a public auth endpoint (`/auth/sign-in`, `/auth/sign-up`,
+  `/auth/refresh`, `/2fa/verify`, forgot / reset password, verify-email) never triggers a
+  refresh — it is a typed `ApiError` shown inline as a credentials error.
+- `401` vs `403`: only a `401` whose refresh fails clears the session and routes to
+  `/sign-in`. A `403` is a typed forbidden error shown in place; the session stays.
 - `credentials: "include"` is set on requests (cookie support if the backend uses it).
 
 ## Pagination convention

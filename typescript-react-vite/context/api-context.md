@@ -46,14 +46,22 @@ On a non-2xx status, a `false` envelope, or a parse failure, the client throws
 - Mechanism: **JWT bearer**. Sign-in returns an access + refresh token pair; the access
   token is held in memory (`setAccessToken`) and sent as `Authorization: Bearer <token>`
   on every request. Tokens are persisted in `localStorage` and rehydrated on startup
-  (`features/identity/services/auth.service.ts`, `loadSession()`).
+  (`features/identity/services/authService.ts`, `loadSession()`).
 - **2FA**: if sign-in returns `requires_two_fa`, the client stashes a short-lived
   pending token (sessionStorage) and completes auth at `/two-factor`.
-- **Refresh**: the refresh token (also persisted) is used to obtain new access tokens
-  and to invalidate the session on sign-out (`logout`).
-- **Guards are UX only**: route guards check for a stored session and redirect to
-  `/sign-in`. The backend enforces real authorization; a 401/403 from the API is the
-  source of truth and should clear the session.
+- **Refresh (single-flight)**: the refresh token (also persisted) is used to obtain new
+  access tokens and to invalidate the session on sign-out (`logout`). A `401` from a
+  protected endpoint triggers one `POST /auth/refresh` shared by every request that got a
+  `401` meanwhile, then each retries once; a request that raced a finished refresh retries
+  with the new token without refreshing again.
+- **Public auth endpoints** (`/auth/sign-in`, `/auth/sign-up`, `/auth/refresh`,
+  `/2fa/verify`, forgot / reset password, verify-email): a `401` from them never triggers a
+  refresh — it is a typed `ApiError` shown inline as a credentials error.
+- **Session status** is `restoring | authenticated | anonymous` (identity auth store).
+  **Guards are UX only**: they show the loading state while `restoring` and redirect to
+  `/sign-in` only on a settled `anonymous`. The backend enforces real authorization.
+- **`401` vs `403`**: only a `401` whose refresh fails clears the session and routes to
+  `/sign-in`. A `403` is a typed forbidden error shown in place; the session stays.
 
 ## Pagination convention
 
@@ -91,4 +99,5 @@ per distinct `/api/v1` endpoint the client consumes.
 2. No component reads the raw envelope — only unwrapped `data` / `{ data, meta }`.
 3. Request/response types are defined once per feature in `types/` and imported —
    never duplicated inline.
-4. Auth failures (401/403) clear the session and route to `/sign-in`; never retry blindly.
+4. Only a `401` whose refresh fails clears the session and routes to `/sign-in`; a `403`
+   never does. A request is retried at most once, after a refresh.

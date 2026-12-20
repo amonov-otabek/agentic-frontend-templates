@@ -18,7 +18,7 @@ TanStack Query against the backend payment API.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/payments` renders behind the auth guard (unauthenticated → `/sign-in`).
+- [ ] `/payments` renders behind the auth guard (a settled `anonymous` session → `/sign-in`).
 - [ ] The payment list paginates and filters by `status` (counts from `meta`).
 - [ ] Creating a payment validates with Zod, posts to `POST /payments`, invalidates the
       list, and shows success/error via toast; server field errors map onto inputs.
@@ -26,8 +26,8 @@ TanStack Query against the backend payment API.
 - [ ] The invoice list paginates/filters by `status`; Pay calls `PATCH /invoices/:id/pay`
       and refetches.
 - [ ] Loading, error, and empty states render on every list/form.
-- [ ] All HTTP flows through `api/payment.api` + `queries/payment.queries`; responses typed
-      via `types/payment.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/paymentApi` + the `queries/` hooks; responses typed
+      via `types/paymentTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -45,28 +45,28 @@ Base `/api/v1`, envelope `{ success, data, meta? }`.
 
 ### UI / components used
 
-- `features/payment/components/{payment-list,payment-create-form,invoice-list}`.
+- `features/payment/components/{PaymentList,PaymentCreateForm,InvoiceList}.tsx`.
 - shadcn `table`, `card`, `input`, `field`, `select`/`native-select`, `button`,
   `dialog`/`alert-dialog` (refund/pay confirm), `badge`, `skeleton`, `empty`, `sonner`;
-  widgets `pager`; `shared/hooks/usePagination`; `DashboardLayout`.
+  widget `Pager`; `shared/hooks/usePagination`; `DashboardLayout`.
 
 ## Notes
 
 ### Scope
 
-- **Payments page** (`features/payment/pages/payments-page`, route `/payments` under
+- **Payments page** (`features/payment/pages/PaymentsPage.tsx`, route `/payments` under
   `DashboardLayout`) — orchestrates the payments list, the create form, and the invoices list.
-- **Payment list** (`components/payment-list`) — paginated, filterable by `status`; per-row
+- **Payment list** (`components/PaymentList.tsx`) — paginated, filterable by `status`; per-row
   refund action.
-- **Payment create form** (`components/payment-create-form`) — Zod-validated
-  (`validators/payment.validator`) amount/currency/description; create mutation.
-- **Invoice list** (`components/invoice-list`) — paginated, filterable by `status`; per-row
+- **Payment create form** (`components/PaymentCreateForm.tsx`) — Zod-validated
+  (`validators/createPayment.ts`) amount/currency/description; create mutation.
+- **Invoice list** (`components/InvoiceList.tsx`) — paginated, filterable by `status`; per-row
   Pay action.
-- **Queries** (`queries/payment.queries`) — `usePayments`, `useCreatePayment`,
-  `useRefundPayment`, `useInvoices`, `usePayInvoice`; mutations invalidate the relevant
-  lists. Typed via `types/payment.types` (`Payment`, `Invoice`, `CreatePaymentDto`,
+- **Queries** (`queries/`, one hook per file) — `usePayments.ts`, `useCreatePayment.ts`,
+  `useRefundPayment.ts`, `useInvoices.ts`, `usePayInvoice.ts`, key factory `paymentKeys.ts`;
+  mutations invalidate the relevant lists. Typed via `types/paymentTypes.ts` (`Payment`, `Invoice`, `CreatePaymentDto`,
   `PaymentListQuery`, `InvoiceListQuery`).
-- Loading / error / empty / success states; status badges via existing semantic tokens.
+- Loading / error / empty / success states; status badges via the semantic tokens of `context/ui-context.md`.
 - Out of scope: a real payment-gateway integration, checkout/redirect flows, webhooks (server-side).
 
 ## Implementation home

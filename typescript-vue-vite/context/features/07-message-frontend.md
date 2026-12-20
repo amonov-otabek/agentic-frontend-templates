@@ -39,7 +39,7 @@ the sent list with delivery status — served by the backend message domain
 
 ## Notes
 
-### Scope (real pages, routes, components, composables)
+### Scope (pages, routes, components, composables)
 
 - **Page** (`src/features/message/pages/messages-page.vue`): mounted at
   `/messages` under `DashboardLayout` (`requiresAuth`, `meta.titleKey:'nav.messages'`).

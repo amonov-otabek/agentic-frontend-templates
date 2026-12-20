@@ -1,6 +1,6 @@
 # Project Standards
 
-Implementation rules for all code. Derived from the `typescript-vue-vite` reference. Frontend SPA
+Implementation rules for all code of the `typescript-vue-vite` template. Frontend SPA
 project — read alongside `context/ui-rules.md` for visual rules. Treat as locked.
 
 ## Engineering mindset
@@ -80,6 +80,9 @@ launch`). `kit_check.py --debt` lists them all.
   field errors and surface a user-friendly message via `useToast`.
 - Never swallow errors silently; never render a raw error object/stack to the user.
 - Assert on `error.code` (stable) rather than message text (i18n-localized).
+- Auth errors follow `context/architecture.md` → Cross-cutting invariants: a `401` is refreshed
+  once (single-flight) by the client and only a failed refresh signs the user out; a `403` is
+  a forbidden state shown in place and never clears the session.
 
 ## Forms & validation
 
@@ -105,7 +108,7 @@ launch`). `kit_check.py --debt` lists them all.
   source file, never inside a module/feature folder. `setup` keeps the suite
   self-contained: tests run on a clean checkout with no developer `.env`.
 - New behavior ships with at least a happy-path check plus one edge/error case
-  (component or composable level). Pre-existing checks stay green; the `pnpm build`
+  (component or composable level; the harness is wired by FEAT-01: `pnpm test`). Pre-existing checks stay green; the `pnpm build`
   (`vue-tsc`) gate must pass — a change that breaks it is not done.
 
 ## Comments, TODOs, dependencies

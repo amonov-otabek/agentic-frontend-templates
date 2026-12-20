@@ -18,15 +18,17 @@ against the backend analytic API.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/analytics` renders behind the auth guard (unauthenticated → `/sign-in`).
+- [ ] `/analytics` renders behind the auth guard (a settled `anonymous` session → `/sign-in`).
 - [ ] Stat cards render headline metrics from `GET /analytics/dashboard`.
-- [ ] The events chart renders a time series with `recharts` using only chart tokens
+- [ ] The events chart renders a time series with the chart library of
+      `context/architecture.md` → Stack using only chart tokens
       (`--chart-1…5`) — no hardcoded colors.
 - [ ] The event list paginates via `?page&limit` and reads counts from `meta`
       (`total/page/limit`); the pager reflects `totalPages`.
 - [ ] Loading (skeleton), error, and empty states render on every panel.
-- [ ] Data flows through `queries/analytics.queries` + `api/analytics.api` only — no
-      `fetch` in components; responses typed via `types/analytics.types`.
+- [ ] Data flows through the `queries/` hooks (`useDashboard`, `useEvents`) +
+      `api/analyticsApi` only — no `fetch` in components; responses typed via
+      `types/analyticsTypes`.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -41,23 +43,25 @@ Base `/api/v1/analytics`, envelope `{ success, data, meta? }`.
 
 ### UI / components used
 
-- `features/analytic/components/{stat-cards,events-chart,event-list}`.
-- shadcn `card`, `chart`, `table`, `skeleton`, `empty`, `badge`; widgets `pager`;
-  `recharts`; `shared/hooks/usePagination`; `DashboardLayout`.
+- `features/analytic/components/{StatCards,EventsChart,EventList}.tsx`.
+- shadcn `card`, `chart`, `table`, `skeleton`, `empty`, `badge`; widget `Pager`;
+  the chart library (`context/architecture.md` → Stack, TBD — decided at `/setup`);
+  `shared/hooks/usePagination`; `DashboardLayout`.
 
 ## Notes
 
 ### Scope
 
-- **Analytics page** (`features/analytic/pages/analytics-page`, route `/analytics` under
+- **Analytics page** (`features/analytic/pages/AnalyticsPage.tsx`, route `/analytics` under
   `DashboardLayout`) — orchestrates the summary + chart + event list.
-- **Summary stat cards** (`components/stat-cards`) — headline counts from the dashboard summary.
-- **Events chart** (`components/events-chart`) — time-series visualization built with
-  `recharts` (3.x) using the chart token ramp (`--chart-1…5`); wraps `shared/components/ui/chart`.
-- **Event list** (`components/event-list`) — paginated table of analytics events
-  (`?page&limit`), using `shared/hooks/usePagination` + the `pager` widget.
-- **Queries** (`queries/analytics.queries`) — `useDashboard` (summary) and `useEvents`
-  (paginated); typed via `types/analytics.types` (`DashboardSummary`, `AnalyticsEvent`,
+- **Summary stat cards** (`components/StatCards.tsx`) — headline counts from the dashboard summary.
+- **Events chart** (`components/EventsChart.tsx`) — time-series visualization built with
+  the chart library chosen at `/setup` (recommended: `recharts` through the shadcn `chart`
+  primitive, `shared/components/ui/chart`) using the chart token ramp (`--chart-1…5`).
+- **Event list** (`components/EventList.tsx`) — paginated table of analytics events
+  (`?page&limit`), using `shared/hooks/usePagination` + the `Pager` widget.
+- **Queries** (`queries/useDashboard.ts` — summary, `queries/useEvents.ts` — paginated,
+  key factory `queries/analyticsKeys.ts`); typed via `types/analyticsTypes.ts` (`DashboardSummary`, `AnalyticsEvent`,
   `EventListQuery`).
 - Every panel handles loading (skeleton) / error / empty / success states.
 - Out of scope: writing/emitting analytics events (server-side), CSV export, custom date-range pickers.

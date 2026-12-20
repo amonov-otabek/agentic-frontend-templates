@@ -136,7 +136,7 @@ toggle, toggle-group, tooltip.
 
 Planned (built by FEAT-01): `Icons`, `LocaleSwitch`, `Pager`, `StickyHeader`, `ThemeToggle`.
 
-_(Feature components — e.g. `identity/components/sign-in-form`, `message/components/message-list`
+_(Feature components — e.g. `identity/components/SignInForm.tsx`, `message/components/MessageList.tsx`
 — are registered here by the build as each is built/changed.)_
 
 ## Invariants

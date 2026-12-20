@@ -18,10 +18,10 @@ Stand up the Dioxus foundation: pinned toolchain and Dioxus version, the `dx` wo
 
 - [ ] `dx new`-style project with `web` and `server` features; toolchain, `wasm32-unknown-unknown` target and the Dioxus version are pinned; `dx serve --platform web` serves `/`, which redirects to `/en`.
 - [ ] `src/shared/api.rs` unwraps the envelope, returns `(Vec<T>, ApiMeta)` for paginated calls and `Err(ApiError { status, code, message, fields })` on failure, resolves 204 to `()`; base URL from public config.
-- [ ] Bearer header attached from the auth context; a 401 triggers one refresh attempt, then sign-out.
-- [ ] `src/routes.rs` defines the Routable enum with public, auth and protected layouts; the protected layout redirects unauthenticated users to sign-in and back after.
+- [ ] Bearer header attached from the auth context; a 401 from a protected endpoint triggers one single-flight refresh (parallel 401s refresh once) and one retry; a 401 from a public auth endpoint and every 403 come back as an `ApiError` with no refresh; only a failed refresh signs the user out (`context/architecture.md` → Cross-cutting invariants).
+- [ ] `src/routes.rs` defines the Routable enum with public, auth and protected layouts; the protected layout renders the loading state while the session is `Restoring` and redirects only a settled `Anonymous` session to sign-in and back after.
 - [ ] Fluent locales `en`/`ru`/`uz` resolve with URL prefixes; `LocaleSwitch` changes it without a reload; the document language follows the locale.
-- [ ] Light/dark via the theme context (`.dark` class, persisted, defaults to system); every visual value resolves to tokens in `assets/app.css`.
+- [ ] Light/dark via the theme context (`.dark` class, persisted, default light per `context/ui-context.md` → Theme); every visual value resolves to tokens in `assets/app.css`.
 - [ ] Public pages are server-rendered and hydrate without a mismatch warning; signed-in pages render in the browser.
 - [ ] The first UI primitives (`button`, `input`, `label`, `card`) wrap `dioxus-primitives` in `shared/components/ui/`.
 - [ ] `Dockerfile` builds the bundle and runs the server binary; the gzipped wasm size is printed by the build.

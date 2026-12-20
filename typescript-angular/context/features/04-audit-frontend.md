@@ -27,7 +27,8 @@ endpoints, guarded (admin), typed, themed, and localized.
 - [ ] Filter/page/selection state in signals; data via RxJS bridged to signals.
 - [ ] All requests/responses typed against `features/audit/models`; components never
       call `HttpClient`; consumed endpoints registered in `api-context.md`.
-- [ ] Routes guarded by `auth.guard` + `role.guard` (admin only; `403` handled).
+- [ ] Routes guarded by `auth.guard` + `role.guard` (admin only; a non-admin sees the
+      forbidden state — a `403` never signs out).
 - [ ] Severity colors and all visuals from design tokens; timestamps localized.
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 

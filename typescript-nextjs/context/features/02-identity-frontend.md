@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-02
 - Status: todo
-- Depends on: 01
+- Depends on: FEAT-01
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -23,16 +23,24 @@ all localized and tokens-themed.
       token in memory + persisted, refresh persisted.
 - [ ] 2FA: `requires_two_fa` stashes `pending_token` in `sessionStorage`; the
       two-factor page exchanges it at `/2fa/verify` for the token pair.
-- [ ] Refresh re-auth on reload via `loadSession`; sign-out revokes the refresh token
-      and clears storage + query cache.
-- [ ] `(protected)` routes redirect unauthenticated users to sign-in; authenticated
-      users reach the dashboard.
+- [ ] Session restore on reload: `loadSession` moves the status `restoring` →
+      `authenticated` | `anonymous` (one refresh if the stored access token is rejected);
+      sign-out revokes the refresh token and clears storage + query cache.
+- [ ] `(protected)` routes show the loading state while `restoring` and redirect only a
+      settled `anonymous` session to sign-in — a signed-in user who reloads a deep link stays
+      on it; after sign-in the user returns to the requested URL; authenticated users are
+      kept out of the `(auth)` group.
+- [ ] `401` / `403` handling: parallel `401`s trigger one refresh and each request retries
+      once; a `401` from sign-in / sign-up / refresh / 2FA verify shows an inline credentials
+      error with no refresh; only a failed refresh signs the user out; a `403` shows the
+      forbidden state in place and keeps the session.
 - [ ] Email verification (link), forgot → reset password flows work; resend respects
       backend rate limits (surfaced via `error.code`).
 - [ ] Settings: profile edit persists; password change works; 2FA setup → enable
       (backup codes shown) → disable cycle; sessions list + revoke / revoke-all.
 - [ ] Admin users area gated by `usePermission` (admin) + the route guard: list,
-      detail, toggle-active, role assign, delete, roles list.
+      detail, toggle-active, role assign, delete, roles list; a non-admin sees the forbidden
+      state (a `403` never signs out).
 - [ ] Zod field errors map onto form fields; assertions branch on `error.code`.
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -52,10 +60,10 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope `{ success, data, error, meta }`.
 
 ### UI / components used
 
-- `features/identity/components/`: `sign-in-form`, `sign-up-form`,
-  `two-factor-form`, `forgot-password-form`, `reset-password-form`,
-  `verify-email-view`, `auth-banner`, `profile-form`, `password-form`,
-  `two-factor-card`, `sessions-table`, `users-table`, `roles-table`.
+- `features/identity/components/`: `SignInForm.tsx`, `SignUpForm.tsx`,
+  `TwoFactorForm.tsx`, `ForgotPasswordForm.tsx`, `ResetPasswordForm.tsx`,
+  `VerifyEmailView.tsx`, `AuthBanner.tsx`, `ProfileForm.tsx`, `PasswordForm.tsx`,
+  `TwoFactorCard.tsx`, `SessionsTable.tsx`, `UsersTable.tsx`, `RolesTable.tsx`.
 - `(auth)/layout.tsx` auth shell; `(protected)/layout.tsx` dashboard guard shell.
 - Shared UI primitives (`button`, `card`, `input`, `field`, `label`, `input-otp`,
   `table`, `dialog`, `badge`, `tabs`, `sonner`); `usePermission`, `use-toast`,
@@ -69,24 +77,27 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope `{ success, data, error, meta }`.
   `sign-up`, `sign-in`, `verify-email`, `forgot-password`, `reset-password`,
   `two-factor` (`(auth)` group), plus `settings` and admin `users` (`(protected)`
   group). Route files are thin and render `features/identity/pages/*`.
-- **Session / token handling** (`services/auth.service.ts`): persist access +
+- **Session / token handling** (`services/authService.ts`): persist access +
   refresh to `localStorage` (`auth.access_token` / `auth.refresh_token`), prime the
   in-memory bearer via `setAccessToken`, hydrate on startup (`loadSession`), clear on
   sign-out (revokes refresh via `/auth/logout`). The 2FA challenge `pending_token` is
   stashed in `sessionStorage` across the sign-in → two-factor hop and exchanged at
-  `/2fa/verify`.
-- **State:** Zustand `store/auth.store.ts` (`user`, `setUser`, `clear`) with the
-  auto-selector helper; query keys `authKeys.me`.
-- **Queries** (`queries/{auth,settings,admin}.queries.ts`): `useMe`, `useSignIn`,
-  `useSignUp`, `useSignOut`, `useVerifyTwoFactor`, `useForgotPassword`,
-  `useResetPassword`, `useVerifyEmail`; settings (profile/password/sessions/2FA);
-  admin (users list/detail/toggle/role/delete/roles).
-- **Validators:** `validators/auth.validator.ts` (Zod: sign-in/up, forgot/reset,
-  2FA, profile, password) — field errors map onto form fields via the envelope's
-  `error.fields`.
+  `/2fa/verify`. The service registers the refresh call and the session-lost callback
+  with the typed client (FEAT-01) — the `401` / `403` rules are in
+  `context/architecture.md` → Cross-cutting invariants.
+- **State:** Zustand `store/authStore.ts` (`user`, `status`:
+  `restoring | authenticated | anonymous`, `setUser`, `clear`) with the auto-selector
+  helper; key factory `queries/authKeys.ts` (`authKeys.me`).
+- **Queries** (`queries/`, one hook per file named after the hook — `useMe.ts`,
+  `useSignIn.ts`, `useSignUp.ts`, `useSignOut.ts`, `useVerifyTwoFactor.ts`,
+  `useForgotPassword.ts`, `useResetPassword.ts`, `useVerifyEmail.ts`); settings hooks
+  (profile/password/sessions/2FA); admin hooks (users list/detail/toggle/role/delete/roles).
+- **Validators** (`validators/`, one Zod schema file per input surface: `signIn.ts`,
+  `signUp.ts`, `forgotPassword.ts`, `resetPassword.ts`, `twoFactor.ts`, `profile.ts`,
+  `password.ts`) — field errors map onto form fields via the envelope's `error.fields`.
 - **Profile / settings hub** (`pages/SettingsPage.tsx`): edit profile
-  (`profile-form`), change password (`password-form`), 2FA setup/enable/disable
-  (`two-factor-card`), active sessions list + revoke (`sessions-table`).
+  (`ProfileForm`), change password (`PasswordForm`), 2FA setup/enable/disable
+  (`TwoFactorCard`), active sessions list + revoke (`SessionsTable`).
 - **RBAC-gated admin** (`pages/UsersPage.tsx`): user list/search, detail,
   toggle-active, role assign, delete, roles list — gated by the `usePermission`
   hook (admin role) and the `(protected)` guard.

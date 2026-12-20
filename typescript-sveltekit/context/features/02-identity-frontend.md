@@ -19,11 +19,11 @@ The identity surface against the backend identity module: sign-up, sign-in with 
 
 - [ ] Sign-up and sign-in (identifier + password) work against the live API; tokens land in the auth store and `localStorage`.
 - [ ] 2FA: a `requires_two_fa` response stashes `pending_token` in `sessionStorage`; the two-factor page exchanges it at `/2fa/verify` for the real pair.
-- [ ] Session restore on reload via the refresh token; sign-out revokes the refresh token and clears every store and the query cache.
-- [ ] `(protected)` routes redirect unauthenticated users to sign-in and return them to the original URL after sign-in.
+- [ ] Session restore on reload via the refresh token moves the status `restoring` → `authenticated` | `anonymous`; sign-out revokes the refresh token and clears every store and the query cache; a 401 from sign-in / sign-up / refresh / 2FA verify shows an inline credentials error with no refresh.
+- [ ] `(protected)` routes redirect only a settled `anonymous` session to sign-in and return the user to the original URL after sign-in; a signed-in user who reloads a deep link stays on it.
 - [ ] Email verification (link), forgot → reset password flows work; resend respects the backend rate limit message.
 - [ ] Settings: profile edit persists; password change works; 2FA setup (QR) → enable → disable; sessions list and revoke.
-- [ ] Admin users area gated by `usePermission('admin')` + the guard: list with search and pagination, toggle active, change role.
+- [ ] Admin users area gated by `usePermission('admin')` + the guard: list with search and pagination, toggle active, change role; a non-admin sees the forbidden state (a 403 never signs out).
 - [ ] Zod field errors and `error.fields` map onto the same form fields; logic branches on `error.code`.
 - [ ] Tokens-only styling, a11y (`svelte-check` clean), `pnpm lint`, `pnpm check`, `pnpm build`, and `pnpm test` pass; design lint has zero errors.
 

@@ -1,7 +1,7 @@
 # Project Overview
 
 A concise, high-level summary of this project. Every agent reads this before any
-feature work. Derived from the `typescript-vue-vite` reference template.
+feature work. This is the **Vite + Vue 3 SPA** client; the template ships docs only.
 
 ## What we are building
 
@@ -34,8 +34,9 @@ envelope.
 1. A visitor signs in (email/phone + password, or 2FA challenge); the auth service
    persists the JWT access + refresh token pair (localStorage) and seeds the in-memory
    bearer token used by the API client.
-2. A `vue-router` `beforeEach` guard gates `requiresAuth` routes — no stored session
-   redirects to `/sign-in`.
+2. A `vue-router` `beforeEach` guard gates `requiresAuth` routes — it waits for the session
+   status to settle (`restoring` → `authenticated` | `anonymous`) and redirects only
+   anonymous users to `/sign-in`.
 3. Pages mount feature components; components call TanStack Query hooks
    (`queries/*.queries.ts`) which call the feature API layer (`api/*.api.ts`) over the
    shared envelope. Server state lives in the query cache; cross-cutting client state

@@ -76,6 +76,9 @@ launch`). `kit_check.py --debt` lists them all.
 
 - Validate with `validator` at the form boundary; map server `error.fields` onto the same fields.
 - Branch on `error.code`, never on message text.
+- Auth errors follow `context/architecture.md` → Cross-cutting invariants: a `401` is refreshed
+  once (single-flight) by `shared::api` and only a failed refresh signs the user out; a `403`
+  is a forbidden state shown in place and never clears the session.
 - Every async surface renders all states: loading, empty, error, success. Failures show as an
   inline error or a toast — never a blank screen, never a panic.
 

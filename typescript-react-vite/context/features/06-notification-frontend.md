@@ -18,7 +18,8 @@ TanStack Query against the backend notification API.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/notifications` renders behind the auth guard (unauthenticated → `/sign-in`).
+- [ ] `/notifications` renders behind the auth guard (a settled `anonymous` session →
+      `/sign-in`).
 - [ ] The feed paginates, supports an `unread_only` filter, and shows read/unread state.
 - [ ] The unread-count badge reflects `GET /notifications/unread-count` and updates after
       mark-read / mark-all-read.
@@ -26,8 +27,8 @@ TanStack Query against the backend notification API.
 - [ ] The preferences form loads current prefs and persists via `PUT`; success/error toast;
       optimistic update reverts on error.
 - [ ] Loading, error, and empty states render.
-- [ ] All HTTP flows through `api/notification.api` + `queries/notification.queries`;
-      responses typed via `types/notification.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/notificationApi` + the `queries/` hooks;
+      responses typed via `types/notificationTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -46,26 +47,27 @@ Base `/api/v1/notifications`, envelope `{ success, data, meta? }`.
 
 ### UI / components used
 
-- `features/notification/components/{notification-list,preferences-form}`.
+- `features/notification/components/{NotificationList,PreferencesForm}.tsx`.
 - shadcn `card`, `table`/`item`, `switch`, `checkbox`, `badge`, `button`, `tabs`,
-  `skeleton`, `empty`, `sonner`; widgets `pager`; `shared/hooks/usePagination`;
+  `skeleton`, `empty`, `sonner`; widget `Pager`; `shared/hooks/usePagination`;
   `DashboardLayout`.
 
 ## Notes
 
 ### Scope
 
-- **Notifications page** (`features/notification/pages/notifications-page`, route
+- **Notifications page** (`features/notification/pages/NotificationsPage.tsx`, route
   `/notifications` under `DashboardLayout`) — orchestrates the feed + preferences.
-- **Notification list** (`components/notification-list`) — paginated feed with an
+- **Notification list** (`components/NotificationList.tsx`) — paginated feed with an
   unread-only filter; per-item Mark-read and a Mark-all-read action; visual read/unread state.
 - **Unread count** — `useUnreadCount` drives a badge (suitable for the dashboard header /
   user nav) and refreshes after mark-read.
-- **Preferences form** (`components/preferences-form`) — channel/category toggles; loads
+- **Preferences form** (`components/PreferencesForm.tsx`) — channel/category toggles; loads
   current preferences and persists via PUT (optimistic update where safe).
-- **Queries** (`queries/notification.queries`) — `useNotifications`, `useUnreadCount`,
-  `usePreferences`, `useUpdatePreferences`, `useMarkRead`, `useMarkAllRead`; mutations
-  invalidate the feed + unread count. Typed via `types/notification.types`
+- **Queries** (`queries/`, one hook per file) — `useNotifications.ts`, `useUnreadCount.ts`,
+  `usePreferences.ts`, `useUpdatePreferences.ts`, `useMarkRead.ts`, `useMarkAllRead.ts`, key
+  factory `notificationKeys.ts`; mutations invalidate the feed + unread count. Typed via
+  `types/notificationTypes.ts`
   (`AppNotification`, `NotificationPreferences`, `NotificationListQuery`).
 - Loading / error / empty / success states.
 - Out of scope: real-time push/socket delivery (not wired in this template), per-notification deep links.

@@ -43,8 +43,17 @@ message text (messages are i18n-localized server-side). `204 No Content` resolve
   attached automatically to every request; `credentials: 'include'` is sent.
 - 2FA: when sign-in returns `requires_two_fa`, the `pending_token` is stashed in
   `sessionStorage` and exchanged at `/api/v1/2fa/verify` for the real token pair.
-- Route guarding is client-side: the `(protected)` layout redirects unauthenticated users to
-  the `(auth)` group. Public endpoints: sign-in/up, forgot/reset password, verify-email links.
+- Session status is `restoring | authenticated | anonymous` (identity auth store). Route
+  guarding is client-side: the `(protected)` layout shows the loading state while `restoring`
+  and redirects to the `(auth)` group only on a settled `anonymous`.
+- Public endpoints (no bearer required): sign-in/up, refresh, 2FA verify, forgot/reset
+  password, verify-email links.
+- `401` from a protected endpoint → the client refreshes once (single-flight: parallel `401`s
+  share one `POST /auth/refresh`) and retries; a request that raced a finished refresh retries
+  with the new token without refreshing again. `401` from a public endpoint → no refresh, a
+  typed `ApiError` shown inline (wrong credentials / code). Only a failed refresh clears the
+  session and routes to sign-in.
+- `403` → typed forbidden `ApiError` shown in place; the session is kept.
 
 ## Pagination convention
 
@@ -66,15 +75,15 @@ One row per consumed `/api/v1` endpoint. Auth = whether a bearer token is requir
 
 | Method | Path | Auth | Feature | Called from | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/auth/sign-in` | no | identity | `identity/api/auth.api.ts` | email+password sign-in (may return 2FA challenge) |
-| POST | `/api/v1/auth/sign-up` | no | identity | `identity/api/auth.api.ts` | register account |
-| POST | `/api/v1/auth/refresh` | no | identity | `identity/api/auth.api.ts` | exchange refresh token for a new pair |
-| POST | `/api/v1/auth/logout` | yes | identity | `identity/api/auth.api.ts` | revoke refresh token / sign out |
-| POST | `/api/v1/auth/forgot-password` | no | identity | `identity/api/auth.api.ts` | request password reset email |
-| POST | `/api/v1/auth/reset-password` | no | identity | `identity/api/auth.api.ts` | reset password with token |
-| POST | `/api/v1/auth/verify-email-link` | no | identity | `identity/api/auth.api.ts` | confirm email via token |
-| POST | `/api/v1/2fa/verify` | no | identity | `identity/api/auth.api.ts` | verify 2FA code, return token pair |
-| GET | `/api/v1/profile/me` | yes | identity | `identity/api/auth.api.ts` | current authenticated user |
+| POST | `/api/v1/auth/sign-in` | no | identity | `identity/api/authApi.ts` | email+password sign-in (may return 2FA challenge) |
+| POST | `/api/v1/auth/sign-up` | no | identity | `identity/api/authApi.ts` | register account |
+| POST | `/api/v1/auth/refresh` | no | identity | `identity/api/authApi.ts` | exchange refresh token for a new pair |
+| POST | `/api/v1/auth/logout` | yes | identity | `identity/api/authApi.ts` | revoke refresh token / sign out |
+| POST | `/api/v1/auth/forgot-password` | no | identity | `identity/api/authApi.ts` | request password reset email |
+| POST | `/api/v1/auth/reset-password` | no | identity | `identity/api/authApi.ts` | reset password with token |
+| POST | `/api/v1/auth/verify-email-link` | no | identity | `identity/api/authApi.ts` | confirm email via token |
+| POST | `/api/v1/2fa/verify` | no | identity | `identity/api/authApi.ts` | verify 2FA code, return token pair |
+| GET | `/api/v1/profile/me` | yes | identity | `identity/api/authApi.ts` | current authenticated user |
 
 _(Additional rows added per feature: profile, sessions, twofa, admin/users, messages,
 notifications, payments, audit, analytics.)_

@@ -18,7 +18,7 @@ rendered with `@unovis/vue`, themed and localized.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/analytics` is guarded and reachable from the dashboard sidebar.
+- [ ] `/analytics` is guarded (a settled `anonymous` session → `/sign-in`) and reachable from the dashboard sidebar.
 - [ ] Stat cards render `GET /analytics/dashboard` with loading/error/empty states.
 - [ ] Events chart renders the events series via `@unovis/vue` using theme tokens (no hardcoded colors).
 - [ ] Event list paginates `GET /analytics/events` with `meta`-driven pager and loading/empty states.
@@ -39,7 +39,7 @@ rendered with `@unovis/vue`, themed and localized.
 
 ## Notes
 
-### Scope (real pages, routes, components, composables)
+### Scope (pages, routes, components, composables)
 
 - **Page** (`src/features/analytic/pages/analytics-page.vue`): mounted at
   `/analytics` under `DashboardLayout` (`requiresAuth`, `meta.titleKey:'nav.analytics'`).

@@ -2,7 +2,7 @@
 
 Machine-readable design system: tokens, theme, and the living component registry.
 `context/ui-rules.md` says how to use these values; this file IS the values. The tokens
-below are the real ones defined in `src/styles/globals.css` (Tailwind v4 `@theme` +
+below are the ones FEAT-01 defines in `src/styles/globals.css` (Tailwind v4 `@theme` +
 `:root` / `.dark` palettes). Lock this before retrofitting any visual value — that is
 how features get rebuilt.
 
@@ -104,8 +104,9 @@ text scale; weights via `font-medium` / `font-semibold` / `font-bold`.
 Updated by the build after every new component; checked by the build before every new
 component; audited by the build and `/review`. One entry per component.
 
-shadcn primitives already live under `src/shared/components/ui/*` (button, card, table,
-dialog, input, badge, tabs, sidebar, sonner, …) — reuse them; do not re-create. Register
+shadcn primitives live under `src/shared/components/ui/*` (button, card, table,
+dialog, input, badge, tabs, sidebar, sonner, …), added with the shadcn CLI the first time a
+feature needs one — then reused, never re-created. Register
 **feature** components (`src/features/<name>/components/*`) and shared **widgets**
 (`src/shared/components/widgets/*`) here.
 

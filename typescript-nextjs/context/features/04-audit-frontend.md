@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-04
 - Status: todo
-- Depends on: 01, 02
+- Depends on: FEAT-01, FEAT-02
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -19,7 +19,7 @@ resolved) — paginated and rendered in the dashboard shell.
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Audit route is guarded and admin-gated (`usePermission`); renders in the
-      dashboard shell.
+      dashboard shell; a non-admin sees the forbidden state (a `403` never signs out).
 - [ ] Audit-log table paginates against `GET /audit` and filters by user / action /
       entity.
 - [ ] Alerts table paginates against `GET /audit/alerts` and filters by severity /
@@ -34,7 +34,7 @@ resolved) — paginated and rendered in the dashboard shell.
 ### Consumed API
 
 Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
-`features/audit/api/audit.api.ts`.
+`features/audit/api/auditApi.ts`.
 
 - `GET /audit?page&limit&userId&action&entity` → paginated `AuditLog[]`
 - `GET /audit/alerts?page&limit&severity&resolved` → paginated `SecurityAlert[]`
@@ -42,9 +42,9 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
 
 ### UI / components used
 
-- `features/audit/components/{audit-log-table,alert-table}.tsx`.
+- `features/audit/components/{AuditLogTable,AlertTable}.tsx`.
 - Shared UI: `table`, `badge`, `select`/`native-select` (filters), `button`,
-  `dialog`/`alert-dialog` (resolve confirm), `pagination`/`pager`, `empty`,
+  `dialog`/`alert-dialog` (resolve confirm), `pagination` / the `Pager` widget, `empty`,
   `skeleton`; `usePagination`, `usePermission`, `use-toast` hooks.
 
 ## Notes
@@ -57,9 +57,10 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
   filters (`userId`, `action`, `entity`).
 - **Alerts table** (`AlertTable.tsx`): paginated `SecurityAlert` rows with filters
   (`severity`, `resolved`) and a per-row resolve action.
-- **Queries:** `queries/audit.queries.ts` — `useAuditLogs(query)`,
-  `useAlerts(query)`, `useResolveAlert` (invalidates the alerts key on success).
-- **Types:** `types/audit.types.ts` — `AuditLog`, `SecurityAlert`,
+- **Queries:** `queries/useAuditLogs.ts`, `queries/useAlerts.ts`,
+  `queries/useResolveAlert.ts` (invalidates the alerts key on success) + the key factory
+  `queries/auditKeys.ts`.
+- **Types:** `types/auditTypes.ts` — `AuditLog`, `SecurityAlert`,
   `AuditListQuery`, `AlertListQuery`.
 - **RBAC:** gated by `usePermission` (admin) + the `(protected)` guard.
 - **Out of scope:** audit-event writing (backend-owned); alert configuration.

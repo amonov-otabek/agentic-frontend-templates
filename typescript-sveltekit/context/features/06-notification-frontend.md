@@ -19,7 +19,7 @@ The notification feed with live updates, unread count, mark-read actions and pre
 
 - [ ] Notifications route is guarded and renders in the dashboard shell.
 - [ ] Feed paginates against `GET /notifications` with an unread-only filter.
-- [ ] Unread count in the header renders from `GET /notifications/unread-count` and updates live from the WebSocket.
+- [ ] Unread count in the header renders from `GET /notifications/unread-count` and updates live through the transport of `context/architecture.md` → Stack → Realtime (TBD — decided at `/setup`).
 - [ ] Mark-read (`PATCH /notifications/:id/read`) and mark-all-read update the feed and count without a reload.
 - [ ] Preferences load and save (`GET`/`PUT /notifications/preferences`) with a per-channel toggle form.
 - [ ] Loading / empty / error states handled; errors branch on `error.code`.

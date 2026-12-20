@@ -23,6 +23,7 @@ keep it locked.
 | Icons / charts        | `lucide-react`, `recharts`                              | iconography, charts |
 | Utilities             | `clsx` + `tailwind-merge` (`cn`), `date-fns`, `class-variance-authority` | helpers |
 | Toasts                | `sonner`                                                | notifications |
+| Testing               | Vitest + Testing Library (`@testing-library/react`, jsdom); Playwright + `@axe-core/playwright` for e2e / a11y | tests (wired by FEAT-01) |
 | Quality               | ESLint 9 (`eslint-config-next`) + Prettier, Husky + lint-staged | lint/format/hooks |
 | Build                 | `next build` → standalone server                        | compile / package |
 
@@ -38,10 +39,13 @@ Package manager: **pnpm** (single `pnpm-lock.yaml`; CI uses pnpm; do not introdu
 | Format check | `pnpm format:check` |
 | Build (native gate) | `pnpm build` (`next build`) |
 | Start (prod) | `pnpm start` (`next start`) |
+| Unit/component tests | `pnpm test` (`vitest run`) |
+| E2E | `pnpm test:e2e` (Playwright against `pnpm build && pnpm start`) |
 | Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 Build, `/review` and `/solve` run exactly these — keep them accurate. There is no separate
-typecheck/test script wired yet; `next build` is the compile gate.
+typecheck script; `next build` is the compile gate. The test commands exist from FEAT-01 on
+(see Test structure, rule 8).
 
 ## Folder structure
 
@@ -58,11 +62,11 @@ src/
 │       ├── (protected)/          ← dashboard, users, messages, payments, audit, … + guard layout
 │       └── (public)/             ← marketing/home + layout
 ├── features/<name>/              ← one slice per domain (see Feature shape)
-├── layout/                       ← app shell: sidebar, headers, footers, dashboard chrome
+├── layout/                       ← app shell: DashboardLayout, AppSidebar, DashboardHeader, UserNav, PublicHeader, PublicFooter
 ├── shared/
 │   ├── components/
 │   │   ├── ui/                   ← shadcn primitives (button, card, table, dialog, …)
-│   │   ├── widgets/              ← composed shared widgets (icons, locale-switch, theme-toggle, pager)
+│   │   ├── widgets/              ← composed shared widgets (Icons, LocaleSwitch, ThemeToggle, Pager, StickyHeader)
 │   │   └── provider/             ← providers (query, theme, i18n) composed in Providers.tsx
 │   ├── hooks/                    ← usePermission, usePagination, use-mobile, use-toast, …
 │   ├── libs/                     ← api.ts (HTTP client), store.ts, validators.ts, utils.ts (cn)
@@ -113,7 +117,7 @@ Source → spec mapping:
 
 ```
 src/app/layout.tsx                                → test/main.spec.tsx (root layout + providers)
-src/features/auth/validators/signIn.ts            → test/features/auth/validators/signIn.spec.ts
+src/features/identity/validators/signIn.ts        → test/features/identity/validators/signIn.spec.ts
 src/shared/hooks/usePermission.ts                 → test/shared/hooks/usePermission.spec.ts
 ```
 
@@ -124,7 +128,7 @@ src/shared/hooks/usePermission.ts                 → test/shared/hooks/usePermi
 5. **No catch-all spec.** Logic shared across the app is tested at the mirrored path of the file that owns it — never in a "global" / "misc" / "utils" spec.
 6. **Specs import only source code and the helpers file** — never another spec, never a fixture defined inside another spec.
 7. **End-to-end tests** live only in `test/e2e/` (Playwright), named `<flow>.e2e-spec.ts`. Unit/integration specs never go there; the e2e folder may hold one `helpers` file of its own (route/bridge mocks, launch fixtures).
-8. **Runner config follows the folder.** No test runner is wired yet. When one is added (Vitest + Testing Library, Playwright): include `test/**/*.spec.{ts,tsx}`, exclude `test/e2e/**`, `setupFiles: ['test/setup.ts']`, Playwright `testDir: ./test/e2e`, coverage measures `src/`; then add the commands to the table above. If the config disagrees with this section, fix the config in the same change.
+8. **Runner config follows the folder.** FEAT-01 wires the runners (Vitest + Testing Library, Playwright) and creates the four fixed root files and `e2e/`, so gate 4 can run from the first feature on: Vitest includes `test/**/*.spec.{ts,tsx}`, excludes `test/e2e/**`, `setupFiles: ['test/setup.ts']`; Playwright `testDir: ./test/e2e`; coverage measures `src/`. The commands are `pnpm test` and `pnpm test:e2e` (Commands table). If the config disagrees with this section, fix the config in the same change.
 9. **Same tree in every template.** The root file names (`main`, `app`, `setup`, `helpers`, `e2e/`) are identical across all stacks, so a developer moving between a TS and a Python API finds the same layout. A change to this rule is applied to every template at once.
 10. **Legacy layout is drift, not precedent.** If existing code or a feature spec places tests elsewhere (e.g. a module's own `tests/` folder or `*.test.ts` files), new and modified tests still follow this section; moving the old ones is its own change — surface the drift to the developer, never silently mass-move files.
 
@@ -154,7 +158,31 @@ src/shared/hooks/usePermission.ts                 → test/shared/hooks/usePermi
 - **Auth**: JWT bearer; access token held in memory + persisted to `localStorage`, set on the
   client via `setAccessToken`. Refresh token persisted for re-auth. 2FA challenge stashed in
   `sessionStorage` across the sign-in → two-factor hop.
-- **Route guards**: the `(protected)` layout redirects unauthenticated users to `(auth)`.
+- **Session status**: the identity auth store holds
+  `status: 'restoring' | 'authenticated' | 'anonymous'`. It starts as `restoring` — also on the
+  server and before hydration, because the server cannot read `localStorage`. `loadSession()`
+  runs once on the client and settles it: `authenticated` (stored tokens accepted, refreshed
+  once if needed) or `anonymous`. Sign-in sets `authenticated`; sign-out and a failed refresh
+  set `anonymous`.
+- **Route guards**: the `(protected)` layout is a client guard. It renders the loading state
+  while the status is `restoring` and redirects only on a settled status: `anonymous` →
+  `(auth)` sign-in with the requested URL kept (`?redirect=`) and restored after sign-in. The
+  `(auth)` layout sends an `authenticated` user to the dashboard the same way. A guard never
+  reads a token or flag that is still being filled, and never redirects from the server.
+- **401 → refresh (single-flight)**: only the typed client refreshes. A `401` from a protected
+  endpoint starts `POST /auth/refresh` as one shared in-flight promise — parallel `401`s wait
+  for the same refresh — and the request is retried once with the new token. A request whose
+  `401` arrives after a refresh has already finished (it was sent with the old token) retries
+  with the current token; it does not refresh again. A `401` from a public auth endpoint
+  (`/auth/sign-in`, `/auth/sign-up`, `/auth/refresh`, `/2fa/verify`, forgot / reset password,
+  verify-email) never triggers a refresh: it is a typed `ApiError` shown inline as a
+  credentials error. Only a `401` whose refresh fails clears the session (tokens, auth store,
+  query cache) and routes to sign-in. The refresh call and the session-lost callback are
+  registered with the client by `features/identity/services/authService.ts` — `shared/` never
+  imports a feature.
+- **403 is not a sign-out**: a `403` is a typed forbidden `ApiError` rendered in place (the
+  forbidden state of the screen); the session stays. A non-admin who opens an admin screen
+  sees the forbidden state, not sign-in.
 - **i18n**: every user-facing string resolves through `next-intl`; URLs are locale-prefixed.
 - **Query keys**: each feature owns a key factory; mutations invalidate by key — no manual cache writes except deliberate `setQueryData` priming.
 

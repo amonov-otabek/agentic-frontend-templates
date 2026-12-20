@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-05
 - Status: todo
-- Depends on: 01, 02
+- Depends on: FEAT-01, FEAT-02
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -33,7 +33,7 @@ through TanStack Query in the dashboard shell.
 ### Consumed API
 
 Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
-`features/payment/api/payment.api.ts`.
+`features/payment/api/paymentApi.ts`.
 
 - `GET /payments?page&limit&status` → paginated `Payment[]`
 - `POST /payments` → `Payment`
@@ -43,10 +43,10 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
 
 ### UI / components used
 
-- `features/payment/components/{payment-list,payment-create-form,invoice-list}.tsx`.
+- `features/payment/components/{PaymentList,PaymentCreateForm,InvoiceList}.tsx`.
 - Shared UI: `table`, `badge` (status), `select`/`native-select` (filter), `dialog`
   (create/refund/pay confirm), `field`/`input`/`label`, `button`,
-  `pagination`/`pager`, `empty`, `skeleton`, `sonner`; `usePagination`,
+  `pagination` / the `Pager` widget, `empty`, `skeleton`, `sonner`; `usePagination`,
   `use-toast` hooks.
 
 ## Notes
@@ -61,11 +61,11 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
   currency / metadata) calling `createPayment`.
 - **Invoices list** (`InvoiceList.tsx`): paginated `Invoice` rows with a status
   filter and a per-row pay action.
-- **Queries:** `queries/payment.queries.ts` — `usePayments(query)`,
-  `useCreatePayment`, `useRefundPayment`, `useInvoices(query)`, `usePayInvoice`;
-  mutations invalidate the respective list keys.
-- **Validators / types:** `validators/payment.validator.ts`;
-  `types/payment.types.ts` — `Payment`, `Invoice`, `CreatePaymentDto`,
+- **Queries** (`queries/`, one hook per file): `usePayments.ts`, `useCreatePayment.ts`,
+  `useRefundPayment.ts`, `useInvoices.ts`, `usePayInvoice.ts` + the key factory
+  `paymentKeys.ts`; mutations invalidate the respective list keys.
+- **Validators / types:** `validators/createPayment.ts`;
+  `types/paymentTypes.ts` — `Payment`, `Invoice`, `CreatePaymentDto`,
   `PaymentListQuery`, `InvoiceListQuery`.
 - **Out of scope:** real payment-gateway integration / checkout redirects
   (backend-owned); subscription management.

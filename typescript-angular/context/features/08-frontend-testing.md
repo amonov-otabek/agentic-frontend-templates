@@ -10,7 +10,8 @@
 
 ## Goal
 
-Establish a comprehensive, repeatable test + quality gate for the Angular SPA:
+Establish a comprehensive, repeatable test + quality gate for the Angular SPA on top of
+the harness FEAT-01 wires (unit runner, Playwright, fixed root test files): breadth of
 component/unit tests (`ng test`), end-to-end tests (Playwright) for the critical user
 flows, and automated accessibility checks — so every feature ships verified and
 regressions are caught before merge.
@@ -21,7 +22,8 @@ regressions are caught before merge.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every spec sits at its mirrored path with the stack suffix; nothing test-related lives under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder.
 - [ ] Core (`api.service`, both interceptors, both guards, `auth.service`) unit-tested,
-      including envelope unwrap, `401` refresh-retry, and error mapping.
+      including envelope unwrap, single-flight `401` refresh-retry, public-endpoint `401`,
+      `403` keeping the session, the status `restoring` → settled, and error mapping.
 - [ ] Each feature has component/page specs covering its state matrix; HTTP mocked via
       `HttpTestingController`; no real network in unit tests.
 - [ ] Coverage target met and enforced (statements/branches/functions/lines).
@@ -58,7 +60,7 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 - Specs in root `test/`, mirroring `src/` (`test/app/features/<name>/…`, `test/app/core/…`,
   `test/app/shared/…`); generate with `--skip-tests` so the CLI never colocates a spec.
 - **Core:** `api.service` (envelope unwrap, error mapping), `auth.interceptor`
-  (bearer attach + `401` refresh-retry), `error.interceptor`, `auth.guard` +
+  (bearer attach + single-flight `401` refresh-retry), `error.interceptor`, `auth.guard` +
   `role.guard`, `auth.service` token store.
 - **Per feature:** smart-page state logic + each presentational component's state
   matrix (default/hover/focus-visible/disabled/loading; loading/empty/error/success).
@@ -70,7 +72,8 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 Critical flows against the running app (mocked or test backend):
 
 - Identity: sign-up → verify → sign-in → reach a protected route → sign-out; refresh
-  rotation; guard redirect for unauthenticated access; admin-route role gate.
+  rotation; guard redirect for anonymous access; reload of a deep link while signed in;
+  admin-route role gate (forbidden state, no sign-out).
 - Analytics dashboard loads with data, empty, and error states.
 - Audit log filter + alert resolve.
 - Payments list → detail → invoice download.

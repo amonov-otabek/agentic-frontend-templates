@@ -18,15 +18,16 @@ all through TanStack Query against the backend audit API.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/audit` renders behind the auth guard (unauthenticated → `/sign-in`) and is
-      role-gated via `usePermission`.
+- [ ] `/audit` renders behind the auth guard (a settled `anonymous` session → `/sign-in`)
+      and is role-gated via `usePermission`; a non-admin sees the forbidden state (a `403`
+      never signs out).
 - [ ] The audit-log table paginates and filters by `userId` / `action` / `entity`.
 - [ ] The alert table paginates and filters by `severity` / `resolved`.
 - [ ] Resolving an alert calls `PATCH /audit/alerts/:id/resolve`, invalidates the alerts
       query, and surfaces success/error via toast.
 - [ ] Loading (skeleton), error, and empty states render on both tables.
-- [ ] All HTTP flows through `api/audit.api` + `queries/audit.queries`; responses typed
-      via `types/audit.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/auditApi` + the `queries/` hooks; responses typed
+      via `types/auditTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -42,23 +43,24 @@ Base `/api/v1/audit`, envelope `{ success, data, meta? }`.
 
 ### UI / components used
 
-- `features/audit/components/{audit-log-table,alert-table}`.
+- `features/audit/components/{AuditLogTable,AlertTable}.tsx`.
 - shadcn `table`, `card`, `tabs`, `badge`, `select`/`native-select`, `button`,
-  `skeleton`, `empty`, `sonner`; widgets `pager`; `shared/hooks/usePagination`;
+  `skeleton`, `empty`, `sonner`; widget `Pager`; `shared/hooks/usePagination`;
   `shared/hooks/usePermission` (gating); `DashboardLayout`.
 
 ## Notes
 
 ### Scope
 
-- **Audit page** (`features/audit/pages/audit-page`, route `/audit` under `DashboardLayout`)
+- **Audit page** (`features/audit/pages/AuditPage.tsx`, route `/audit` under `DashboardLayout`)
   — orchestrates the log table and the alerts panel (e.g. via tabs).
-- **Audit-log table** (`components/audit-log-table`) — paginated log with filters
+- **Audit-log table** (`components/AuditLogTable.tsx`) — paginated log with filters
   (`userId`, `action`, `entity`); columns for actor, action, entity, timestamp.
-- **Alert table** (`components/alert-table`) — paginated security alerts with `severity`
+- **Alert table** (`components/AlertTable.tsx`) — paginated security alerts with `severity`
   + `resolved` filters and a per-row Resolve action.
-- **Queries** (`queries/audit.queries`) — `useAuditLogs`, `useAlerts`, `useResolveAlert`
-  (mutation invalidates the alerts list); typed via `types/audit.types` (`AuditLog`,
+- **Queries** (`queries/`, one hook per file) — `useAuditLogs.ts`, `useAlerts.ts`,
+  `useResolveAlert.ts` (mutation invalidates the alerts list), key factory `auditKeys.ts`;
+  typed via `types/auditTypes.ts` (`AuditLog`,
   `SecurityAlert`, `AuditListQuery`, `AlertListQuery`).
 - Loading / error / empty states on both tables; resolve gives optimistic/toast feedback.
 - Out of scope: writing audit entries (server-side), CSV export, alert-rule configuration.

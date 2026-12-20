@@ -2,7 +2,7 @@
 
 - Feature ID: FEAT-06
 - Status: todo
-- Depends on: 01, 02
+- Depends on: FEAT-01, FEAT-02
 - App: `typescript-nextjs`
 - Prototype: pending
 
@@ -34,7 +34,7 @@ TanStack Query in the dashboard shell.
 ### Consumed API
 
 Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
-`features/notification/api/notification.api.ts`.
+`features/notification/api/notificationApi.ts`.
 
 - `GET /notifications?page&limit&unread_only` → paginated `AppNotification[]`
 - `GET /notifications/unread-count` → `{ unread: number }`
@@ -45,9 +45,9 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
 
 ### UI / components used
 
-- `features/notification/components/{notification-list,preferences-form}.tsx`.
+- `features/notification/components/{NotificationList,PreferencesForm}.tsx`.
 - Shared UI: `card`, `badge` (unread), `switch`/`checkbox` (preferences), `button`,
-  `table`/`item`, `pagination`/`pager`, `empty`, `skeleton`, `sonner`;
+  `table`/`item`, `pagination` / the `Pager` widget, `empty`, `skeleton`, `sonner`;
   `usePagination`, `use-toast` hooks.
 
 ## Notes
@@ -61,10 +61,11 @@ Base `${NEXT_PUBLIC_API_URL}/api/v1`, envelope; called only from
   badge.
 - **Preferences** (`PreferencesForm.tsx`): edit channel preferences
   (`NotificationPreferences`) and save.
-- **Queries:** `queries/notification.queries.ts` — `useNotifications(query)`,
-  `useUnreadCount`, `useMarkRead`, `useMarkAllRead`, `usePreferences`,
-  `useUpdatePreferences`; mutations invalidate the feed + unread-count keys.
-- **Types:** `types/notification.types.ts` — `AppNotification`,
+- **Queries** (`queries/`, one hook per file): `useNotifications.ts`,
+  `useUnreadCount.ts`, `useMarkRead.ts`, `useMarkAllRead.ts`, `usePreferences.ts`,
+  `useUpdatePreferences.ts` + the key factory `notificationKeys.ts`; mutations invalidate
+  the feed + unread-count keys.
+- **Types:** `types/notificationTypes.ts` — `AppNotification`,
   `NotificationListQuery`, `NotificationPreferences`.
 - **Out of scope:** real-time push / websocket delivery (backend-owned); per-event
   templating.

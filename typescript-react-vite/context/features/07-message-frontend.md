@@ -18,15 +18,15 @@ against the backend message API.
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] `/messages` renders behind the auth guard (unauthenticated → `/sign-in`).
+- [ ] `/messages` renders behind the auth guard (a settled `anonymous` session → `/sign-in`).
 - [ ] The compose form validates with Zod, posts to `POST /messages` with the chosen
       channel, invalidates the list, and shows success/error via toast; server field errors
       map onto inputs.
 - [ ] The message list paginates and filters by `status` (counts from `meta`) and renders
       channel + delivery-status badges.
 - [ ] Loading, error, and empty states render on the form and list.
-- [ ] All HTTP flows through `api/message.api` + `queries/message.queries`; responses typed
-      via `types/message.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/messageApi` + the `queries/` hooks; responses typed
+      via `types/messageTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -42,26 +42,27 @@ Base `/api/v1/messages`, envelope `{ success, data, meta? }`.
 
 ### UI / components used
 
-- `features/message/components/{message-compose-form,message-list}`.
+- `features/message/components/{MessageComposeForm,MessageList}.tsx`.
 - shadcn `card`, `table`, `input`, `textarea`, `field`, `select`/`native-select`,
-  `button`, `badge`, `skeleton`, `empty`, `sonner`; widgets `pager`;
+  `button`, `badge`, `skeleton`, `empty`, `sonner`; widget `Pager`;
   `shared/hooks/usePagination`; `DashboardLayout`.
 
 ## Notes
 
 ### Scope
 
-- **Messages page** (`features/message/pages/messages-page`, route `/messages` under
+- **Messages page** (`features/message/pages/MessagesPage.tsx`, route `/messages` under
   `DashboardLayout`) — orchestrates the compose form + message list.
-- **Compose form** (`components/message-compose-form`) — Zod-validated
-  (`validators/message.validator`): channel (`email` | `sms`), recipient, subject/body;
+- **Compose form** (`components/MessageComposeForm.tsx`) — Zod-validated
+  (`validators/createMessage.ts`): channel (`email` | `sms`), recipient, subject/body;
   create mutation enqueues an async delivery job server-side.
-- **Message list** (`components/message-list`) — paginated, filterable by `status`;
+- **Message list** (`components/MessageList.tsx`) — paginated, filterable by `status`;
   shows channel, recipient, and delivery status (queued/sent/failed) badges.
-- **Queries** (`queries/message.queries`) — `useMessages` (paginated), `useMessage`
-  (detail), `useCreateMessage` (invalidates the list). Typed via `types/message.types`
+- **Queries** (`queries/`, one hook per file) — `useMessages.ts` (paginated),
+  `useMessage.ts` (detail), `useCreateMessage.ts` (invalidates the list), key factory
+  `messageKeys.ts`. Typed via `types/messageTypes.ts`
   (`Message`, `CreateMessageDto`, `MessageListQuery`).
-- Loading / error / empty / success states; status badges via existing semantic tokens.
+- Loading / error / empty / success states; status badges via the semantic tokens of `context/ui-context.md`.
 - Out of scope: live status streaming, provider/template configuration (server-side), threaded conversations.
 
 ## Implementation home

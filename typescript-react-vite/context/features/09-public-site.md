@@ -37,18 +37,18 @@ meta/SEO baseline and a not-found page.
 
 ### UI / components used
 
-- `src/app/home-page`, `src/layout/{public-layout,public-header,public-footer}`.
-- shadcn `button` (`buttonVariants`), `card`; widgets `icons`, `locale-switch`,
-  `theme-toggle`, `sticky-header`; `react-router-dom` `Link`; tokens in `globals.css`.
+- `src/app/HomePage.tsx`, `src/layout/{PublicLayout,PublicHeader,PublicFooter}.tsx`.
+- shadcn `button` (`buttonVariants`), `card`; widgets `Icons`, `LocaleSwitch`,
+  `ThemeToggle`, `StickyHeader`; `react-router-dom` `Link`; tokens in `globals.css`.
 
 ## Notes
 
 ### Scope
 
-- **Home page** (`src/app/home-page`, route `/` under `PublicLayout`) — hero (tagline,
+- **Home page** (`src/app/HomePage.tsx`, route `/` under `PublicLayout`) — hero (tagline,
   title, subtitle), primary CTA → `/sign-up`, secondary CTA → `/dashboard` (or `/sign-in`),
   responsive down to mobile.
-- **Public shell** (`src/layout/{public-layout,public-header,public-footer}`) — header
+- **Public shell** (`src/layout/{PublicLayout,PublicHeader,PublicFooter}.tsx`) — header
   (logo, nav, locale switch, theme toggle, sign-in CTA) + footer (links, copyright)
   wrapping all public routes.
 - **Optional public routes** — extend the `PublicLayout` group with simple static pages as

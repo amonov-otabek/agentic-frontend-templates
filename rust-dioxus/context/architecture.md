@@ -22,6 +22,8 @@ foundation for the **Rust (Dioxus) web client** of the backend monolith API; kee
 | UI primitives  | `dioxus-primitives` (first-party, accessible, unstyled) wrapped once in `src/shared/components/ui/` | component library |
 | i18n           | `dioxus-i18n` with Fluent files in `assets/locales/{en,ru,uz}.ftl`; locale in the URL prefix | localization |
 | Icons          | one icon set as inline SVG components in `src/shared/components/icons.rs` | iconography |
+| Charts         | an SVG chart component written in `rsx!` (`src/shared/components/ui/chart.rs`), colors from the chart tokens — no chart crate | data viz (FEAT-03) |
+| Realtime       | **TBD — decided at `/setup`.** Options: polling (restart the `use_resource` on an interval — no dependency), `gloo-net` WebSocket, `web-sys` `WebSocket` directly. Recommended: polling until the backend's realtime contract is written into `context/api-context.md`, then the client that matches it | live notification count (FEAT-06) |
 | Testing        | `cargo test --test spec` (logic + components rendered to a string with `dioxus-ssr`), Playwright + axe for browser flows | tests |
 | Quality        | `cargo fmt`, `dx fmt` (RSX), `cargo clippy -D warnings` on both the wasm and native targets | lint / format |
 | Build          | `dx bundle --platform web --release`; Docker multi-stage → the fullstack server binary + static assets | package |
@@ -116,8 +118,8 @@ Source → spec mapping:
 ```
 src/app.rs + src/main.rs                         → test/main_spec.rs
 src/routes.rs                                    → test/app_spec.rs
-src/features/auth/validators.rs                  → test/features/auth/validators_spec.rs
-src/features/auth/components/sign_in_form.rs     → test/features/auth/components/sign_in_form_spec.rs
+src/features/identity/validators.rs              → test/features/identity/validators_spec.rs
+src/features/identity/components/sign_in_form.rs → test/features/identity/components/sign_in_form_spec.rs
 src/shared/api.rs                                → test/shared/api_spec.rs
 ```
 
@@ -178,8 +180,29 @@ src/shared/api.rs                                → test/shared/api_spec.rs
   returns `Result<T, ApiError>` (`status`, `code`, `message`, `fields`).
 - **Auth**: JWT bearer; access token in memory (auth context) + `localStorage`; refresh token
   persisted for re-auth; 2FA challenge in `sessionStorage` across the sign-in → two-factor hop.
-- **Route guard**: the protected layout redirects unauthenticated users to sign-in and returns
-  them to the original route afterwards.
+- **Session status**: the auth context holds a signal of
+  `enum SessionStatus { Restoring, Authenticated, Anonymous }`. It starts as `Restoring` — also
+  in the server render, because the server cannot read the tokens. The session restore runs
+  once in the browser (stored tokens, refreshed once if needed) and settles it to
+  `Authenticated` or `Anonymous`. Sign-in sets `Authenticated`; sign-out and a failed refresh
+  set `Anonymous`.
+- **Route guard**: the protected layout matches on the session status and never reads a token
+  or flag that is still being filled: `Restoring` → the loading state; `Anonymous` → sign-in,
+  with the requested route kept and restored after sign-in; `Authenticated` → the page. The
+  auth layout sends an `Authenticated` user to the dashboard the same way. A redirect happens
+  only on a settled status and never from the server render.
+- **401 → refresh (single-flight)**: only `shared::api` refreshes. A `401` from a protected
+  endpoint starts `POST /auth/refresh` as one shared in-flight future — parallel `401`s wait
+  for the same refresh — and the request is retried once with the new token. A request whose
+  `401` arrives after a refresh has already finished (it was sent with the old token) retries
+  with the current token; it does not refresh again. A `401` from a public auth endpoint
+  (`/auth/sign-in`, `/auth/sign-up`, `/auth/refresh`, `/2fa/verify`, forgot / reset password,
+  verify-email) never triggers a refresh: it is an `ApiError` shown inline as a credentials
+  error. Only a `401` whose refresh fails clears the session (tokens, auth context) and routes
+  to sign-in.
+- **403 is not a sign-out**: a `403` is a forbidden `ApiError` rendered in place (the
+  forbidden state of the screen); the session stays. A non-admin who opens an admin screen
+  sees the forbidden state, not sign-in.
 - **i18n**: every user-facing string comes from the Fluent files; URLs are locale-prefixed.
 - **Bundle size**: release builds use `opt-level = "z"`, LTO and `wasm-opt`; routes are code-split
   where the installed Dioxus version supports it. The gzipped wasm size is reported by the build.

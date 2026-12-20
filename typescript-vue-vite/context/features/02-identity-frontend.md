@@ -21,14 +21,14 @@ localized (en/ru/uz).
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] Sign-up and sign-in work against the live API; access token held in memory, refresh persisted in localStorage; `loadSession` hydrates the bearer on startup.
+- [ ] Sign-up and sign-in work against the live API; access token held in memory, refresh persisted in localStorage; `loadSession` hydrates the bearer on startup and settles the session status (`restoring` → `authenticated` | `anonymous`).
 - [ ] Sign-in returning `requires_two_fa` stashes `pending_token`, routes to `/two-factor`; verify completes login and persists tokens.
-- [ ] Refresh rotation works: expired access → silent refresh; revoked refresh → forced sign-out and redirect to `/sign-in`.
-- [ ] Router guard protects `requiresAuth` routes (unauthenticated → `/sign-in`); authenticated users land on the dashboard.
+- [ ] Refresh rotation works: expired access → one silent refresh shared by parallel `401`s, each request retried once; revoked refresh → sign-out and redirect to `/sign-in`; a `401` from sign-in / sign-up / refresh / 2FA verify shows an inline credentials error with no refresh; a `403` shows the forbidden state and keeps the session.
+- [ ] Router guard protects `requiresAuth` routes: it waits while the session is `restoring` and redirects only a settled `anonymous` session to `/sign-in` — a signed-in user who reloads a deep link stays on it, and sign-in returns to the requested URL; authenticated users land on the dashboard.
 - [ ] Email verification (link token) and forgot → reset password flows work with field-level error surfacing from `ApiError.fields`.
 - [ ] Full 2FA cycle in settings: status → setup (secret + QR) → enable (backup codes) → disable.
 - [ ] Settings: profile edit (`PATCH /profile/me`), change password, sessions list + revoke / revoke-all render with loading/error/empty/success states.
-- [ ] Admin `/users`: list (paginated), toggle-active, assign role, delete, roles list — gated to `ADMIN` via `use-permission` + guard.
+- [ ] Admin `/users`: list (paginated), toggle-active, assign role, delete, roles list — gated to `ADMIN` via `use-permission` + guard; a non-admin sees the forbidden state (never a sign-out).
 - [ ] All auth copy + validation errors localized in en/ru/uz; assertions key on `error.code`, not message text.
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
 
@@ -57,7 +57,7 @@ localized (en/ru/uz).
 
 ## Notes
 
-### Scope (real pages, routes, components, composables, stores)
+### Scope (pages, routes, components, composables, stores)
 
 - **Pages** (`src/features/identity/pages/`, mounted in `src/app/router.ts`):
   - `(auth)` group under `AuthLayout`: `sign-in-page.vue` (`/sign-in`),
@@ -79,11 +79,13 @@ localized (en/ru/uz).
   `updateProfileSchema`, `changePasswordSchema`.
 - **Services** (`services/auth.service.ts`): token persist/clear (access +
   refresh in localStorage, in-memory bearer via `setAccessToken`), `loadSession`
-  hydrate-on-import, `getRefreshToken`, `isAuthenticated` (used by the router
-  guard), pending-2FA stash in `sessionStorage`, `signIn`/`signUp`/
+  on startup (settles the store status), `getRefreshToken`, registration of the refresh
+  call and the session-lost callback with the api client (`401` / `403` rules in
+  `context/architecture.md` → Cross-cutting invariants), pending-2FA stash in `sessionStorage`, `signIn`/`signUp`/
   `verifyTwoFactor`/`signOut` orchestration.
 - **Store** (`store/auth.store.ts`, Pinia setup store): `user`, `status`
-  (`idle`/`authenticated`/`unauthenticated`), `isAuthenticated`, `setUser`, `clear`.
+  (`restoring`/`authenticated`/`anonymous` — the only thing the router guard reads),
+  `setUser`, `clear`.
 - **Queries** (`queries/`): `auth.queries.ts` (`useMe`, `useSignIn`, `useSignUp`,
   `useSignOut`, `useVerifyTwoFactor`, `useForgotPassword`, `useResetPassword`,
   `useVerifyEmail`), `settings.queries.ts` (`useUpdateProfile`, `useChangePassword`,

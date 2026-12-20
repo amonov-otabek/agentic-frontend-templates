@@ -21,17 +21,23 @@ user-management surface gated by role.
 
 - [ ] Sign-up and sign-in work against the live API; access token in memory, refresh
       persisted in `localStorage` and rehydrated on startup.
-- [ ] Refresh rotation works: expired access → silent refresh; revoked/invalid refresh →
-      forced sign-out and redirect to `/sign-in`.
+- [ ] Refresh rotation works: expired access → one silent refresh shared by parallel `401`s,
+      each request retried once; revoked/invalid refresh → sign-out and redirect to
+      `/sign-in`; a `401` from sign-in / sign-up / refresh / 2FA verify shows an inline
+      credentials error with no refresh; a `403` shows the forbidden state and keeps the session.
 - [ ] On `requires_two_fa`, the pending token is stashed and `/two-factor` completes auth.
-- [ ] Protected dashboard routes redirect unauthenticated users to `/sign-in`;
-      authenticated users skip the auth group.
+- [ ] Session restore: `loadSession()` moves the status `restoring` → `authenticated` |
+      `anonymous`; dashboard routes show the loading state while `restoring` and redirect only
+      a settled `anonymous` session to `/sign-in` — a signed-in user who reloads a deep link
+      stays on it, and sign-in returns to the requested URL; authenticated users skip the
+      auth group.
 - [ ] Email-link verification, forgot → reset, and change-password flows work.
 - [ ] 2FA full cycle: status → setup (QR) → enable (backup codes) → sign-in challenge
       verify → disable.
 - [ ] Settings page edits profile, lists + revokes sessions (single + all), and manages 2FA.
 - [ ] Admin users page lists (paginated), shows detail, toggles active, assigns a role,
-      and deletes — gated by `usePermission`; non-admins cannot reach it.
+      and deletes — gated by `usePermission`; a non-admin sees the forbidden state (never a
+      sign-out).
 - [ ] Server field errors (`error.fields`) map onto the right form inputs; assertions
       branch on `error.code`, never message text.
 - [ ] All copy + validation errors localized (en/ru/uz); auth state in the Zustand store;
@@ -58,10 +64,10 @@ Base `/api/v1`, envelope `{ success, data, meta? }`. Branch on `error.code` / `e
 
 ### UI / components used
 
-- `features/identity/components/*`: `sign-in-form`, `sign-up-form`, `two-factor-form`,
-  `forgot-password-form`, `reset-password-form`, `verify-email-view`, `auth-banner`,
-  `profile-form`, `password-form`, `two-factor-card`, `sessions-table`, `users-table`,
-  `roles-table`.
+- `features/identity/components/*`: `SignInForm.tsx`, `SignUpForm.tsx`, `TwoFactorForm.tsx`,
+  `ForgotPasswordForm.tsx`, `ResetPasswordForm.tsx`, `VerifyEmailView.tsx`, `AuthBanner.tsx`,
+  `ProfileForm.tsx`, `PasswordForm.tsx`, `TwoFactorCard.tsx`, `SessionsTable.tsx`,
+  `UsersTable.tsx`, `RolesTable.tsx`.
 - shadcn primitives (`button`, `card`, `input`, `field`, `label`, `tabs`, `table`,
   `dialog`, `alert-dialog`, `badge`, `input-otp`, `pagination`, `sonner`), `shared/hooks`
   (`usePermission`, `usePagination`, `use-toast`), `AuthLayout` / `DashboardLayout`.
@@ -71,31 +77,36 @@ Base `/api/v1`, envelope `{ success, data, meta? }`. Branch on `error.code` / `e
 ### Scope
 
 - **Auth pages** (`AuthLayout` group, `features/identity/pages/*`):
-  - `sign-in-page` — identifier (email/phone) + password, `remember_me`, `trust_device`;
+  - `SignInPage.tsx` — identifier (email/phone) + password, `remember_me`, `trust_device`;
     on `requires_two_fa` stash the pending token and route to `/two-factor`.
-  - `sign-up-page` — email/phone + password + names, terms/privacy acceptance.
-  - `verify-email-page` — consume an email-link token (`/auth/verify-email-link`).
-  - `forgot-password-page` — request a reset email.
-  - `reset-password-page` — submit token + new password.
-  - `two-factor-page` — complete the 2FA challenge with the pending token.
-- **Settings page** (`features/identity/pages/settings-page` under `DashboardLayout`,
+  - `SignUpPage.tsx` — email/phone + password + names, terms/privacy acceptance.
+  - `VerifyEmailPage.tsx` — consume an email-link token (`/auth/verify-email-link`).
+  - `ForgotPasswordPage.tsx` — request a reset email.
+  - `ResetPasswordPage.tsx` — submit token + new password.
+  - `TwoFactorPage.tsx` — complete the 2FA challenge with the pending token.
+- **Settings page** (`features/identity/pages/SettingsPage.tsx` under `DashboardLayout`,
   `/settings`) — profile edit, password change, 2FA setup/enable/disable, active-session
   list + revoke / revoke-all.
-- **Admin users page** (`features/identity/pages/users-page`, `/users`) — paginated user
+- **Admin users page** (`features/identity/pages/UsersPage.tsx`, `/users`) — paginated user
   list, detail, toggle-active, role assignment, delete; roles list. Gated by role via
   `shared/hooks/usePermission`.
-- **Session / token handling** (`services/auth.service.ts`) — persist access + refresh in
-  `localStorage`, hydrate via `loadSession()`, in-memory bearer; refresh-token rotation;
-  forced sign-out (clear tokens + redirect `/sign-in`) on `401/403`; pending-2FA token in
-  `sessionStorage`.
-- **Client auth state** (`store/auth.store.ts`, Zustand) — `user`, `status`, `setUser`,
-  `clear`; `useMe` hydrates the store on load; route guard reads `isAuthenticated()`.
-- **Validators** (`validators/auth.validator.ts`, Zod) — sign-in/up, forgot/reset,
-  2FA, profile, change-password; server field errors (`error.fields`) map onto inputs.
-- **Queries** (`queries/{auth,settings,admin}.queries.ts`) — `useMe`, `useSignIn`,
-  `useSignUp`, `useSignOut`, `useVerifyTwoFactor`, `useForgotPassword`, `useResetPassword`,
-  `useVerifyEmail`, profile/password/2FA/session hooks, admin user hooks; mutations
-  invalidate the relevant query keys.
+- **Session / token handling** (`services/authService.ts`) — persist access + refresh in
+  `localStorage`, hydrate via `loadSession()`, in-memory bearer; refresh-token rotation
+  through the client's single-flight flow (this service registers the refresh call and the
+  session-lost callback); sign-out (clear tokens, store, query cache + redirect `/sign-in`)
+  only when a refresh fails — never on a `403`; pending-2FA token in `sessionStorage`. Rules:
+  `context/architecture.md` → Cross-cutting invariants.
+- **Client auth state** (`store/authStore.ts`, Zustand) — `user`, `status`
+  (`restoring | authenticated | anonymous`), `setUser`, `clear`; `loadSession()` settles the
+  status and `useMe` fills `user`; the route guard reads `status` only.
+- **Validators** (`validators/`, one Zod schema file per input surface: `signIn.ts`,
+  `signUp.ts`, `forgotPassword.ts`, `resetPassword.ts`, `twoFactor.ts`, `profile.ts`,
+  `changePassword.ts`); server field errors (`error.fields`) map onto inputs.
+- **Queries** (`queries/`, one hook per file named after the hook) — `useMe.ts`,
+  `useSignIn.ts`, `useSignUp.ts`, `useSignOut.ts`, `useVerifyTwoFactor.ts`,
+  `useForgotPassword.ts`, `useResetPassword.ts`, `useVerifyEmail.ts`,
+  profile/password/2FA/session hooks, admin user hooks, and the key factory `authKeys.ts`;
+  mutations invalidate the relevant query keys.
 - Out of scope: OAuth providers, devices/security center, and address book (add as token
   follow-ups only if the backend exposes them — not in the base template).
 

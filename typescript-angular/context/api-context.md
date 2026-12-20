@@ -40,13 +40,22 @@ UI logic on `error.code`; `message` is server-localized and may change.
 - Mechanism: **JWT** — access token (short-lived, ~15m) + refresh token (~7d) issued
   by the backend on login. Sent as `Authorization: Bearer <accessToken>`.
 - **Interceptor-driven**: `auth.interceptor` attaches the bearer token to outgoing
-  requests and, on `401`, attempts a single refresh-and-retry before forcing logout +
-  redirect to login. Components/services never attach the header by hand.
+  requests. On a `401` from a protected endpoint it refreshes once — single-flight: parallel
+  `401`s share one `POST /auth/refresh` — and retries each request once; a request that raced
+  a finished refresh retries with the new token without refreshing again. Only when the
+  refresh itself fails does it clear the session and redirect to `/auth/sign-in`.
+  Components/services never attach the header by hand.
+- **Public auth endpoints** (`/auth/sign-in`, `/auth/sign-up`, `/auth/refresh`,
+  `/2fa/verify`, forgot / reset password, verify-email / verify-phone): a `401` from them
+  never triggers a refresh — it is a typed error shown inline as a credentials error.
 - Token storage handled by `core/auth` (access token in memory where possible; refresh
   per the project's chosen strategy). Never log tokens.
-- Route guards (`auth.guard`, `role.guard`) gate protected/admin routes client-side;
-  the backend remains the source of truth (handle `401`/`403` from any call).
-- Public surfaces: login/register, password reset, health — no token required.
+- Session status is `restoring | authenticated | anonymous` (`core/auth`). Route guards
+  (`auth.guard`, `role.guard`) gate protected/admin routes client-side: they wait while
+  `restoring` and redirect only on a settled `anonymous`. The backend remains the source of
+  truth: a `401` from any call goes through the interceptor flow above; a `403` is a typed
+  forbidden error shown in place and the session stays.
+- Public surfaces: sign-in / sign-up, verification, password reset, health — no token required.
 
 ## Pagination convention
 
@@ -64,8 +73,9 @@ UI logic on `error.code`; `message` is server-localized and may change.
 
 ## Errors / status conventions
 
-- `400` validation (read `error.fields`), `401` unauthenticated (interceptor refresh),
-  `403` forbidden (role/permission), `404` not found (or hidden-resource), `409`
+- `400` validation (read `error.fields`), `401` unauthenticated (interceptor refresh;
+  inline credentials error on the public auth endpoints), `403` forbidden (role/permission —
+  forbidden state in place, never a sign-out), `404` not found (or hidden-resource), `409`
   conflict, `429` rate-limited, `5xx` server. Map each to a typed client error in
   `error.interceptor` and a user-facing state.
 

@@ -65,7 +65,8 @@ launch`). `kit_check.py --debt` lists them all.
 
 - **api/** — thin functions over `shared/libs/api` (`api.get/post/...`). One file per
   backend resource; no React, no JSX. All HTTP lives here.
-- **queries/** — TanStack Query hooks + a query-key factory. `useQuery` for reads,
+- **queries/** — TanStack Query hooks, one per file named after the hook (`useSignIn.ts`),
+  + a query-key factory (`<name>Keys.ts`). `useQuery` for reads,
   `useMutation` (with `invalidateQueries`) for writes. No `fetch` here.
 - **types/** — TS interfaces mirroring backend models + DTOs. No behavior.
 - **components/** — presentational, prop-driven, render-only.
@@ -88,7 +89,10 @@ launch`). `kit_check.py --debt` lists them all.
   never re-implement envelope parsing in a component.
 - Show user-facing errors via `sonner` toasts or inline field errors from
   `error.fields`; never render a raw exception or stack.
-- No empty catch blocks; expected failures (validation, 401, not-found) are flow.
+- No empty catch blocks; expected failures (validation, 401, 403, not-found) are flow.
+- Auth errors follow `context/architecture.md` → Cross-cutting invariants: a `401` is refreshed
+  once (single-flight) by the client and only a failed refresh signs the user out; a `403` is
+  a forbidden state shown in place and never clears the session.
 
 ## Client state
 

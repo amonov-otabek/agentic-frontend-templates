@@ -29,7 +29,8 @@ themed, and localized.
       data fetched via RxJS bridged to signals.
 - [ ] All requests/responses typed against `features/analytic/models`; components never
       call `HttpClient`; consumed endpoints registered in `api-context.md`.
-- [ ] Routes guarded by `auth.guard` + `role.guard` (admin only; `403` handled).
+- [ ] Routes guarded by `auth.guard` + `role.guard` (admin only; a non-admin sees the
+      forbidden state — a `403` never signs out).
 - [ ] Chart series colors and all visuals come from design tokens (no hardcoded hex);
       numbers/dates localized.
 - [ ] Tokens-only styling, a11y, lint, typecheck, build, and tests pass.
@@ -72,8 +73,9 @@ A lazy `analytic.routes.ts` (under the protected group):
 
 `metric-card` (KPI tile with delta + trend) · `time-series-chart` ·
 `breakdown-chart` (bar/pie) · `date-range-picker` · `filter-bar` · `report-table`
-(sortable, paginated) · `chart-empty/error/loading` states. Charts wrap a chosen
-charting library behind a thin presentational component; pages own data + state.
+(sortable, paginated) · `chart-empty/error/loading` states. Charts wrap the
+chart library of `context/architecture.md` → Stack (TBD — decided at `/setup`) behind a thin
+presentational component; pages own data + state.
 
 #### Services / state (`features/analytic/services/`)
 

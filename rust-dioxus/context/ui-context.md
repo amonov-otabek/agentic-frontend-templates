@@ -125,7 +125,8 @@ component; audited by the build and `/review`. One entry per component:
 Each is a thin, token-styled wrapper around a `dioxus-primitives` component (or plain
 elements where none exists), added the first time a feature needs it, then **reused, never
 rebuilt**: button, input, label, select, checkbox, switch, dialog, dropdown_menu, tabs,
-tooltip, toast, table, card, badge, skeleton, pagination.
+tooltip, toast, table, card, badge, skeleton, pagination, chart (plain SVG in `rsx!`, no
+`dioxus-primitives` base).
 
 ### Shared widgets (`src/shared/components/widgets/`)
 

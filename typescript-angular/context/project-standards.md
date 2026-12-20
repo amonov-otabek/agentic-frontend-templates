@@ -72,8 +72,11 @@ launch`). `kit_check.py --debt` lists them all.
 - **Services hold logic + HTTP.** All backend access goes through the core typed
   `api.service`; feature services wrap it. Components never inject `HttpClient`.
 - **Interceptors** own cross-cutting HTTP concerns: `auth.interceptor` attaches the
-  bearer token and handles refresh-retry on `401`; `error.interceptor` maps failures
-  to typed errors. No hand-attached headers elsewhere.
+  bearer token and handles the single-flight refresh-retry on `401` (never for the public
+  auth endpoints); `error.interceptor` maps failures to typed errors. A `403` is a forbidden
+  state shown in place and never clears the session; only a `401` whose refresh fails signs
+  the user out (`context/architecture.md` → Cross-cutting invariants). No hand-attached
+  headers elsewhere.
 - Map the response envelope in the service layer; never return raw `HttpResponse` or
   unwrapped envelopes to components.
 
@@ -106,7 +109,8 @@ launch`). `kit_check.py --debt` lists them all.
   mirrors its source file — see `context/architecture.md` → **Test structure**. Never beside a
   source file, never inside a module/feature folder. `setup` keeps the suite
   self-contained: tests run on a clean checkout with no developer `.env`.
-- Jest (or Karma/Jasmine) for unit/component specs; new behavior ships with a
+- Unit/component specs run with `ng test` (runner per `context/architecture.md` → Stack,
+  wired by FEAT-01); new behavior ships with a
   happy-path test plus at least one edge/error case. Playwright for e2e on critical
   flows (auth, primary user journeys).
 - Pre-existing tests stay green; a change that breaks them is not done. Aim for the

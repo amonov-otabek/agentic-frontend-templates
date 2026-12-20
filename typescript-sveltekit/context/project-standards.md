@@ -77,6 +77,9 @@ launch`). `kit_check.py --debt` lists them all.
   same fields (`formatZodErrors`).
 - The client unwraps the envelope and throws `ApiError(status, code, message, fields)`;
   branch on `error.code`, never on message text.
+- Auth errors follow `context/architecture.md` → Cross-cutting invariants: a `401` is refreshed
+  once (single-flight) by the client and only a failed refresh signs the user out; a `403` is
+  a forbidden state shown in place and never clears the session.
 - Every async surface renders all states: loading, empty, error, success. Surface failures via
   `svelte-sonner` toasts or inline field errors.
 
